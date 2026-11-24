@@ -7,12 +7,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -37,14 +34,14 @@ public abstract class BaseObject {
     private boolean active = false;
 
     @Column(unique = true)
-    private String reference; // e.g. LN-20261016-0001
+    private Long reference; // e.g. LN-20261016-0001
 
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
 
         if (reference == null) {
-            this.reference = String.valueOf(ThreadLocalRandom.current().nextLong(1_000_000_000L, 9_000_000_000L));
+            this.reference = ThreadLocalRandom.current().nextLong(1_000_000_000L, 9_000_000_000L);
         }
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

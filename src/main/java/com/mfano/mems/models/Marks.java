@@ -21,6 +21,8 @@ public class Marks extends BaseObject {
     private Long exam;
     @Column(name = "subject_id")
     private Long subject;
+    @Column(name = "grade_id")
+    private Long grade;
     private Integer score;
     private String level; // EE, ME, AE, BE
     private Integer points;

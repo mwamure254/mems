@@ -50,6 +50,7 @@ function searchTable(searchId, tableId) {
         
         noResultRow.style.display = visibleCount === 0 ? "" : "none";
     });
+    
 }
 
 //Format to SenteceCase
@@ -134,5 +135,4 @@ function getLocation(id) {
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
 }
-
 //calculate distance

@@ -17,5 +17,6 @@ public interface BookRepository extends JpaRepository<Book , Long>{
 
     List<Book> findByBranchAndBorrowed(Long id, boolean b);
 
-    
+    Book findByReference(Long book);
+
 }

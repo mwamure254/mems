@@ -23,11 +23,13 @@ public class Staff extends BaseObject{
     private String jobTitle; // GATEMAN, COOK, TEACHER, BURSAR
     private String gender; // MALE, FEMALE
     private String phone;
+    private LocalDate dob;
     private String email; 
     private String address; 
     private String location; 
+    private String upload; // profile picture
     private String responsibility; //GAMES TEACHER/ CLUBS' TEACHER
-    private LocalDate joinedDate;
+    private LocalDate joinDate;
 
     @Column(name = "branch_id")
     private Long branch;

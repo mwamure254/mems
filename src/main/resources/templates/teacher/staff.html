@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<th:block th:replace="~{partials/_header :: common_header(~{::title/text()},~{::link},~{::meta})}">
+    <!-- Custom meta data for this template-->
+    <meta name="description" content="mems teaching staff page">
+    <meta name="author" content="mfano">
+    <!-- Custom title for this page-->
+    <title>MEMS | Teaching Staff</title>
+    <!-- Custom styles for this page-->
+</th:block>
+
+<body>
+
+    <!-- ======= Header ======= -->
+    <th:block th:insert="~{partials/_topbar}" />
+    <!-- =====End Header===== -->
+
+    <!-- ======= Sidebar ======= -->
+    <th:block th:insert="~{partials/_sidebar}" />
+    <!-- =====End Sidebar=====-->
+
+    <main id="main" class="main">
+
+        <!-- Page Heading -->
+        <div class="pagetitle d-sm-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h1 class="fw-bold mb-1">
+                    Teaching Staff
+                </h1>
+
+                <p class="text-muted mb-0">
+                    All teaching staff in the school
+                </p>
+            </div>
+
+            <!-- Breadcrumb -->
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/}">
+                            <i class="bi bi-house-door me-1"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/}">Staff</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Teaching</li>
+                </ol>
+            </nav>
+        </div><!-- End Page Title -->
+
+        <div class="card borde-0">
+            <!-- Card Header -->
+            <div class="card-header py-3">
+                <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between">
+
+                    <!-- SEARCH -->
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="text" id="staffSearch" class="form-control"
+                                onkeyup="searchTable('staffSearch', 'staffTable')" placeholder="Search staff...">
+                        </div>
+                    </div>
+                    <div class="mt-3 mt-md-0 d-flex flex-wrap">
+                        <!-- Export -->
+                        <div class="btn-group mr-2 mb-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                data-bs-toggle="dropdown">
+                                <i class="bi bi-download bi-sm m-1"></i>Export
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right shadow">
+                                <h6 class="dropdown-header">Export Records</h6>
+                                <a class="dropdown-item" th:href="@{/staff/export/excel(filter=${filter})}"><i
+                                        class="bi bi-file-excel bi-sm bi-fw mr-2 text-success"></i>Excel</a>
+                                <a class="dropdown-item" th:href="@{/staff/export/pdf(filter=${filter})}"><i
+                                        class="bi bi-file-pdf bi-sm bi-fw mr-2 text-danger"></i>PDF</a>
+                                <a class="dropdown-item" th:href="@{/staff/export/word(filter=${filter})}"><i
+                                        class="bi bi-file-word bi-sm bi-fw mr-2 text-primary"></i>WORD</a>
+                            </div>
+                        </div>
+
+                        <!-- Filter -->
+                        <div class="btn-group mr-2 mb-2 px-2">
+                            <button type="button" class="btn btn-sm btn-outline-warning dropdown-toggle"
+                                data-bs-toggle="dropdown">
+                                <i class="bi bi-filter bi-sm m-1"></i>Filter
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right shadow">
+                                <h6 class="dropdown-header">Filter By Grade</h6>
+                                <a class="dropdown-item" th:href="@{/staff(filter='Day')}">Today</a>
+                                <a class="dropdown-item" th:href="@{/staff(filter='Month')}">This
+                                    Month</a>
+                                <a class="dropdown-item" th:href="@{/staff(filter='Year')}">This Year</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" th:href="@{/staff(filter='All')}">All
+                                    Entries</a>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-outline-primary mr-2 mb-2" data-bs-toggle="modal"
+                            data-bs-target="#staffModal">
+                            <i class="bi bi-plus"></i> Add Staff
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STUDENTS TABLE -->
+            <div class="table-responsive" style="max-height: 720px;">
+                <table class="table table-hover mb-0" id="staffTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>REFERENCE</th>
+                            <th>NAME</th>
+                            <th>GENDER</th>
+                            <th>D.O.J</th>
+                            <th>Email</th>
+                            <th>PHONE</th>
+                            <th>STATUS</th>
+                            <th class="text-end">ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s, stat : ${staff}">
+                            <td th:text="${stat.count}">#</td>
+                            <td th:text="${s.reference}">001</td>
+                            <td th:text="${s.firstName + ' ' + s.lastName + ' - ' + s.staffNumber}">BRIAN MRAMBA</td>
+                            <td th:text="${s.gender}">Male</td>
+                            <td th:text="${s.joinDate}">2023-01-01</td>
+                            <td th:text="${s.email}">brian.mramba@example.com</td>
+                            <td th:text="${s.phone}">0711554411</td>
+                            <td>
+                                <span th:if="${s.active}" class="badge bg-success">
+                                    Active
+                                </span>
+
+                                <span th:unless="${s.active}" class="badge bg-secondary">
+                                    Inactive
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group">
+                                    <!-- EDIT -->
+                                    <a class="text-primary m-1" data-bs-toggle="modal"
+                                        th:data-bs-target="'#editStaff' + ${s.id}" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a class="text-warning m-1" data-bs-toggle="modal"
+                                        th:data-bs-target="'#toggleStaff' + ${s.id}"
+                                        th:title="${s.active ? 'Deactivate' : 'Activate'}">
+                                        <i th:class="${s.active}
+                                            ? 'bi bi-toggle-on'
+                                            : 'bi bi-toggle-off'"></i>
+                                    </a>
+
+                                    <!-- DELETE -->
+                                    <a class="text-danger m-1" data-bs-toggle="modal"
+                                        th:data-bs-target="'#deleteStaff' + ${s.id}" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+
+                                <!-- TOGGLE STAFF -->
+                                <div class="modal fade" th:id="'toggleStaff' + ${s.id}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header border-0">
+                                                <h5 class="modal-title fw-bold">
+                                                    <span th:text="${s.active ? 'Deactivate' : 'Activate'}"></span>
+                                                    Staff
+                                                </h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal">
+                                                </button>
+                                            </div>
+                                            <div class="modal-body text-start">
+                                                Are you sure you want to <span
+                                                    th:text="${s.active ? 'Deactivate ' : 'Activate '}"></span>
+                                                <strong>
+                                                    this staff member
+                                                </strong>?
+                                                <br>
+                                                <small class="text-danger">
+                                                    This action can be undone at a fee.
+                                                </small>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-sm btn-secondary"
+                                                    data-bs-dismiss="modal">
+                                                    Cancel
+                                                </button>
+                                                <form th:action="@{/staff/toggle/{id}(id=${s.id})}" method="post">
+                                                    <button type="submit" class="" th:class="${s.active}
+                                            ? 'btn btn-sm btn-danger'
+                                            : 'btn btn-sm btn-success'">
+                                                        <span th:text="${s.active ? 'Deactivate' : 'Activate'}">
+                                                            Toggle <span>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!--END TOGGLE MODAL-->
+
+                                <!-- DELETE MODAL -->
+                                <div class="modal fade" th:id="'deleteStaff' + ${s.id}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header border-0">
+                                                <h5 class="modal-title fw-bold">
+                                                    Delete Staff
+                                                </h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal">
+                                                </button>
+                                            </div>
+                                            <div class="modal-body text-start">
+                                                Are you sure you want to delete
+                                                <strong>
+                                                    this staff record
+                                                </strong>?
+                                                <br>
+                                                <small class="text-danger">
+                                                    This action cannot be undone.
+                                                </small>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-sm btn-secondary"
+                                                    data-bs-dismiss="modal">
+                                                    Cancel
+                                                </button>
+                                                <form th:action="@{/staff/delete/{id}(id=${s.id})}" method="post">
+                                                    <button type="submit" class="btn btn-sm btn-danger">
+                                                        <i class="bi bi-trash"></i>
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><!--END DELETE MODAL-->
+
+                            </td>
+
+                            <!-- EDIT STAFF MODAL -->
+                            <div class="modal fade" th:id="'editStaff' + ${s.id}" tabindex="-1">
+                                <div class="modal-dialog modal-lg">
+                                    <form th:action="@{/staff/update/{id}(id=${s.id})}" method="post"
+                                        enctype="multipart/form-data" accept="image">
+                                        <div class="modal-content">
+                                            <div class="modal-header border-0">
+                                                <h5 class="modal-title fw-bold">EDIT STAFF RECORD</h5>
+                                                <button type="button" class="btn-close"
+                                                    data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" name="jobType" id="jobType" value="TEACHING">
+
+                                                <div class="row">
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label">First Name *</label>
+                                                        <input type="text" name="firstName" id="fin"
+                                                            class="form-control" th:value="${s.firstName}" required>
+                                                    </div>
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label">Last Name *</label>
+                                                        <input type="text" name="lastName" id="lan" class="form-control"
+                                                            th:value="${s.lastName}" required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row">
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label">Other Name</label>
+                                                        <input type="text" name="otherName" id="otherName"
+                                                            class="form-control" th:value="${s.otherName}">
+                                                    </div>
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label">staff Number </label>
+                                                        <input type="text" name="staffNumber" id="staffNumber"
+                                                            class="form-control" th:value="${s.staffNumber}" required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row">
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label">Designation </label>
+                                                        <input type="text" name="jobTitle" id="jobTitle"
+                                                            class="form-control" th:value="${s.jobTitle}">
+                                                    </div>
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label">Location </label>
+                                                        <input type="text" name="location" id="location"
+                                                            class="form-control" th:value="${s.location}">
+                                                    </div>
+                                                </div>
+
+                                                <div class="row">
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label">D.O.B *</label>
+                                                        <input type="date" name="dob" id="staffDOB" class="form-control"
+                                                            th:value="${s.dob}" required>
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label">D.O.J *</label>
+                                                        <input type="date" name="joinDate" id="staffJoinDate"
+                                                            class="form-control" th:value="${s.joinDate}" required>
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label">Gender *</label>
+                                                        <select name="gender" id="stuGender" class="form-select"
+                                                            required>
+                                                            <option value="">Select</option>
+                                                            <option value="Male" th:selected="${s.gender == 'Male'}">
+                                                                Male</option>
+                                                            <option value="Female"
+                                                                th:selected="${s.gender == 'Female'}">Female</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label">Phone *</label>
+                                                        <input type="text" name="phone" id="staffPhone"
+                                                            class="form-control" th:value="${s.phone}" required>
+                                                    </div>
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label">Email *</label>
+                                                        <input type="text" name="email" id="staffEmail"
+                                                            class="form-control" th:value="${s.email}" required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row">
+                                                    <!-- FILE -->
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label">
+                                                            Select image
+                                                        </label>
+                                                        <input name="file" type="file" class="form-control">
+                                                    </div>
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label">Responsibility *</label>
+                                                        <input type="text" name="responsibility" id="responsibility"
+                                                            class="form-control" placeholder="Enter responsibility"
+                                                            required th:value="${s.responsibility}">
+                                                    </div>
+                                                </div>
+
+                                                <!-- FILE -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">
+                                                        Staff Address
+                                                    </label>
+                                                    <textarea name="address" class="form-control" rows="3"
+                                                        maxlength="200" th:text="${s.address}"
+                                                        placeholder="Describe your address an any other info.">
+                                                    </textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="reset" class="btn btn-warning">Clear</button>
+                                                <button type="submit" class="btn btn-success">Save</button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </tr>
+
+                        <!-- EMPTY -->
+                        <tr th:if="${#lists.isEmpty(staff)}">
+                            <td colspan="9" class="text-center py-5">
+                                <h5 class="mt-3">
+                                    No staff members found
+                                </h5>
+                                <p class="text-muted">
+                                    Add your first staff member to get started.
+                                </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="card-footer bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Records are maintained for security and accountability.
+                    </small>
+                    <span class="badge bg-secondary" th:if="${staff != null}"
+                        th:text="${#lists.size(staff) + ' Entries'}">0 Entries</span>
+                </div>
+            </div>
+        </div>
+    </main><!-- End #main -->
+
+    <!-- ADD STAFF MODAL -->
+    <div class="modal fade" id="staffModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <form th:action="@{/staff/save}" method="post" enctype="multipart/form-data" accept="image">
+                <div class="modal-content">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold">ADD STAFF</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="branch" id="branch" th:value="${author.branch?.id}">
+                        <input type="hidden" name="jobType" id="jobType" value="TEACHING">
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">First Name *</label>
+                                <input type="text" name="firstName" id="fin" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Last Name *</label>
+                                <input type="text" name="lastName" id="lan" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Other Name</label>
+                                <input type="text" name="otherName" id="otherName" class="form-control">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">staff Number </label>
+                                <input type="text" name="staffNumber" id="staffNumber" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Designation </label>
+                                <input type="text" name="jobTitle" id="jobTitle" class="form-control">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Location </label>
+                                <input type="text" name="location" id="location" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">D.O.B *</label>
+                                <input type="date" name="dob" id="staffDOB" class="form-control" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">D.O.J *</label>
+                                <input type="date" name="joinDate" id="staffJoinDate" class="form-control" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Gender *</label>
+                                <select name="gender" id="stuGender" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone *</label>
+                                <input type="text" name="phone" id="staffPhone" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email *</label>
+                                <input type="text" name="email" id="staffEmail" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- FILE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    Select image
+                                </label>
+                                <input name="file" type="file" class="form-control">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Responsibility *</label>
+                                <input type="text" name="responsibility" id="responsibility" class="form-control"
+                                    placeholder="Enter responsibility" required>
+                            </div>
+                        </div>
+
+                        <!-- FILE -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Staff Address image
+                            </label>
+                            <textarea name="address" class="form-control" rows="3" maxlength="200"
+                                placeholder="Describe your address an any other info.">
+                                </textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="reset" class="btn btn-warning">Clear</button>
+                        <button type="submit" class="btn btn-success">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====footer===== -->
+    <th:block th:insert="~{partials/_footer}" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const dataTable = new simpleDatatables.DataTable("#staffTable", {
+                perPage: 10,
+                perPageSelect: false, // hides entries dropdown
+                searchable: false, // removes search box
+                sortable: false, // removes up/down arrows
+
+                labels: {
+                    info: "Showing {start} to {end} of {rows} learners" // 1. Keep X to Y entries text
+
+                },
+                layout: {
+                    top: "", // nothing on top
+                    bottom: "{info}{pager}" // 2. Add {info} back to bottom
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>

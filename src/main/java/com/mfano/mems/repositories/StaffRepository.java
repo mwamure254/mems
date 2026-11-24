@@ -1,8 +1,11 @@
 package com.mfano.mems.repositories;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.mfano.mems.models.Staff;
 
@@ -13,5 +16,20 @@ public interface StaffRepository extends JpaRepository<Staff, Long>{
     List<Staff> findByBranch(Long b);
 
     List<Staff> findByBranchAndActive(Long id, boolean b);
+
+    List<Staff> findByBranchOrderByCreatedAtDesc(Long branch);
+
+    @Query("""
+                SELECT DISTINCT s
+                FROM Staff s
+                WHERE s.branch = :auth
+                  AND s.createdAt >= :start
+                  AND s.createdAt < :end
+
+            """)
+    List<Staff> findBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end,
+            @Param("auth") Long auth);
+
+    Staff findByStaffNumber(String key);
     
 }

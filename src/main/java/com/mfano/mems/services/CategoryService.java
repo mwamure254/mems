@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.mfano.mems.auth.services.AuditService;
-import com.mfano.mems.dtos.EntityDto;
 import com.mfano.mems.models.Category;
 import com.mfano.mems.repositories.CategoryRepository;
 
@@ -34,15 +33,18 @@ public class CategoryService {
         return categoryRepository.findById(id).orElse(null);
     }
 
-   public String save(Long branch, Category ent, RedirectAttributes red){
-         if (ent != null) {
+    public boolean existsByName(String nm){
+        return categoryRepository.existsByName(nm);
+    }
+
+   public void save(Long branch, Category ent, RedirectAttributes red){
+         if (!existsByName(ent.getName())) {
             categoryRepository.save(ent);
             auditService.record(branch, "CREATE_CATEGORY", "SUCCESS", "Created category: " + ent.getName());
             red.addFlashAttribute("message", "Category created successfully!");
         } else {
-            red.addFlashAttribute("error", "Invalid category object.");
+            red.addFlashAttribute("error", "Category already exists by name.");
         }
-        return "redirect:/library";
     }
 
     public void update(Long id, Category entity, RedirectAttributes redirectAttributes, Long branch) {
@@ -88,7 +90,7 @@ public class CategoryService {
         }
     }
 
-    public String delete(Long id, RedirectAttributes red, Long branch){
+    public void delete(Long id, RedirectAttributes red, Long branch){
          Category existing = findById(id);
         if (existing != null) {
             categoryRepository.deleteById(id);
@@ -103,6 +105,5 @@ public class CategoryService {
                     "Category not found.");
         }
         categoryRepository.deleteById(id);
-        return "redirect:/library";
     }
 }

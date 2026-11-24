@@ -55,93 +55,56 @@
             <!-- LEFT: FORM -->
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm">
+                    <div class="card-header">
+                        <h5 class="modal-title fw-bold">STUDENT TRANSFER FORM</h5>
+                    </div>
+
                     <div class="card-body">
-                        <!-- TABS -->
-                        <ul class="nav nav-pills mt-2">
-                            <li class="nav-item">
-                                <a class="nav-link active" id="out-tab" data-bs-toggle="pill"
-                                    href="#transferOut">Transfer out</a>
-                            </li>
-                            <li class="nav-item ms-2">
-                                <a class="nav-link" id="in-tab" data-bs-toggle="pill" href="#transferIn">Transfer in</a>
-                            </li>
-                        </ul>
 
-                        <div class="tab-content">
-                            <!-- TRANSFER OUT FORM -->
-                            <div class="tab-pane fade show active" id="transferOut">
-                                <form th:action="@{/transfers/out}" method="post" class="mt-2">
-                                    <input type="hidden" name="type" value="OUT">
-                                    <input type="hidden" name="branch" id="annBranch" th:value="${author.branch?.id}">
-                                    <div class="mb-3">
-                                        <label class="form-label">Student *</label>
-                                        <select name="student" class="form-select" required>
-                                            <option value="">SELECT</option>
-                                            <option th:each="s : ${students}" th:value="${s.id}"
-                                                th:text="${s.firstName + ' ' + s.lastName + ' - ' + s.admissionNumber}">
-                                                JUSTIN
-                                                NGAO</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label">Destination school *</label>
-                                        <input type="text" name="schoolName" class="form-control"
-                                            placeholder="ST. ANDREWS MALINDI" required>
-                                    </div>
+                        <form th:action="@{/transfers/save}" method="post" class="mt-2">
+                            <input type="hidden" name="branch" id="annBranch" th:value="${author.branch?.id}">
+                            <div class="mb-3">
+                                <label class="form-label">Student *</label>
+                                <input list="students" name="student" class="form-select"
+                                    placeholder="Type to search student..." required>
 
-                                    <!-- DATE -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Date</label>
-                                        <input type="date" name="transferDate" class="form-control" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label">Reason</label>
-                                        <textarea name="reason" class="form-control" rows="4"
-                                            placeholder="example: Relocation etc"></textarea>
-                                    </div>
-                                    <button type="submit" class="btn w-100"
-                                        style="background:#02967b; color:white;">Record
-                                        Transfer</button>
-                                </form>
+                                <datalist id="students">
+                                    <option value="">SELECT</option>
+                                    <option th:each="s : ${students}" th:value="${s.reference}"
+                                        th:text="${s.firstName + ' ' + s.otherName + ' ' + s.lastName + ' - ' + s.admissionNumber}">
+                                        JUSTIN
+                                        NGAO</option>
+                                </datalist>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Destination / Previous school *</label>
+                                <input type="text" name="schoolName" class="form-control"
+                                    placeholder="ST. ANDREWS MALINDI" required>
                             </div>
 
-                            <!-- TRANSFER IN FORM -->
-                            <div class="tab-pane fade" id="transferIn">
-                                <form th:action="@{/transfers/in}" method="post" class="mt-2">
-                                    <input type="hidden" name="type" value="IN">
-                                    <input type="hidden" name="branch" id="annBranch" th:value="${author.branch?.id}">
-                                    <div class="mb-3">
-                                        <label class="form-label">Student *</label>
-                                        <select name="student" class="form-select" required>
-                                            <option value="">SELECT</option>
-                                            <option th:each="s : ${students}" th:value="${s.id}"
-                                                th:text="${s.firstName + ' ' + s.lastName + ' - ' + s.admissionNumber}">
-                                                JUSTIN
-                                                NGAO</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label">Previous school *</label>
-                                        <input type="text" name="schoolName" class="form-control"
-                                            placeholder="ST. ANDREWS MALINDI" required>
-                                    </div>
-
-                                    <!-- DATE -->
-                                    <div class="mb-3">
-                                        <label class="form-label">Date</label>
-                                        <input type="date" name="transferDate" class="form-control" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label">Reason</label>
-                                        <textarea name="reason" class="form-control" rows="4"
-                                            placeholder="example: Relocation etc"></textarea>
-                                    </div>
-                                    <button type="submit" class="btn w-100"
-                                        style="background:#02967b; color:white;">Record
-                                        Transfer</button>
-                                </form>
+                            <div class="row">
+                                <!-- DATE -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Date *</label>
+                                    <input type="date" name="transferDate" class="form-control" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Type *</label>
+                                    <select name="type" class="form-select" required>
+                                        <option value="">SELECT</option>
+                                        <option value="IN">Transfer In</option>
+                                        <option value="OUT">Transfer Out</option>
+                                    </select>
+                                </div>
                             </div>
-                        </div>
+                            <div class="mb-3">
+                                <label class="form-label">Reason</label>
+                                <textarea name="reason" class="form-control" rows="4"
+                                    placeholder="example: Relocation etc"></textarea>
+                            </div>
+                            <button type="submit" class="btn w-100" style="background:#02967b; color:white;">Record
+                                Transfer</button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -206,7 +169,7 @@
                         </div>
                     </div>
 
-                    <div class="table-responsive">
+                    <div class="table-responsive" style="max-height: 720px;">
                         <table class="table table-hover mb-0" id="transferTable">
                             <thead class="table-light">
                                 <tr>
@@ -228,9 +191,10 @@
                                     <td>
                                         <span th:if="${t.type == 'OUT'}"
                                             class="badge rounded-pill bg-light text-warning">Out</span>
-                                        <span th:if="${t.type == 'IN'}" class="badge rounded-pill bg-light text-success">In</span>
+                                        <span th:if="${t.type == 'IN'}"
+                                            class="badge rounded-pill bg-light text-success">In</span>
                                     </td>
-                                    <td th:text="${t.schoolName}">ST. ANDREWS MALINDI</td>
+                                    <td th:text="${t.schoolName }">ST. ANDREWS SIAKA</td>
                                     <td th:text="${t.reason}" class="text-end">Relocation</td>
                                 </tr>
 

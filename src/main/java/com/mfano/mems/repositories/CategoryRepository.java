@@ -11,5 +11,7 @@ public interface CategoryRepository extends JpaRepository<Category, Long>{
     List<Category> findByBranch(Long b);
 
     List<Category> findByNameContaining(String key);
+
+    boolean existsByName(String nm);
     
 }

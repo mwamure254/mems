@@ -89,7 +89,7 @@ public class UserService {
             userRepository.save(user);
             // createAndSendToken(user);
 
-            auditService.record(auth, "create_user", "success",
+            auditService.record(auth, "create_user", "SUCCESS",
                     "Created user: " + userDto.getEmail());
             red.addFlashAttribute("message", "User created successfully!");
         }
@@ -126,7 +126,7 @@ public class UserService {
             existing.getRoles().add(roleService.findById(userDto.getRole()));
             userRepository.save(existing);
 
-            auditService.record(auth, "update_user", "success",
+            auditService.record(auth, "update_user", "SUCCESS",
                     "Created user: " + existing.getEmail());
             red.addFlashAttribute("message", "User updated successfully!");
         } else {
@@ -139,7 +139,7 @@ public class UserService {
         User existing = findById(id);
         if (existing != null) {
             userRepository.deleteById(id);
-            auditService.record(existing.getBranch().getId(), "delete_user", "success", "Deleted user id = " + id);
+            auditService.record(existing.getBranch().getId(), "delete_user", "SUCCESS", "Deleted user id = " + id);
             red.addFlashAttribute("message", "user successfully deleted");
         } else {
             red.addFlashAttribute("error", "User not found");
@@ -152,13 +152,13 @@ public class UserService {
             existing.setActive(!Boolean.TRUE.equals(existing.isActive()));
             userRepository.save(existing);
             if (existing.isActive() == true) {
-                auditService.record(existing.getBranch().getId(), "toggle_user", "SUCCESS",
+                auditService.record(existing.getBranch().getId(), "activate_user", "SUCCESS",
                         "activate user " + existing.getEmail());
                 red.addFlashAttribute(
                         "message",
                         "User activated successfully.");
             } else {
-                auditService.record(existing.getBranch().getId(), "toggle_user", "SUCCESS",
+                auditService.record(existing.getBranch().getId(), "deactivate_user", "SUCCESS",
                         "deactivate user " + existing.getEmail());
                 red.addFlashAttribute(
                         "message",
@@ -259,7 +259,7 @@ public class UserService {
             user.getRoles().add(role);
             userRepository.save(user);
             auditService.record(user.getBranch().getId(), "update_user",
-                    "success", "Assigned user id =" + user.getEmail() + " role " + role.getName());
+                    "SUCCESS", "Assigned user id =" + user.getEmail() + " role " + role.getName());
             red.addFlashAttribute("message", "Role assigned successful");
         } else {
             red.addFlashAttribute("error", "Action failed, please try again later.");

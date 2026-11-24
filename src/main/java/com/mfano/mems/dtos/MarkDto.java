@@ -13,6 +13,7 @@ public class MarkDto {
     private Integer points;
     private String remark;
     private Long branch;
+    private Long grade;
 }
 
     

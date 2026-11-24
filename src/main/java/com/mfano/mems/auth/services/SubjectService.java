@@ -22,14 +22,18 @@ public class SubjectService {
     public Subject findById(Long id){
         return subjectRepository.findById(id).orElse(null);
     }
+
+    public boolean existsByNameAndCode(String nm, String cd){
+        return subjectRepository.existsByNameAndCode(nm, cd);
+    }
     
     public String save(Subject subject, RedirectAttributes red, Long branch){
-         if (subject != null) {
+         if (!existsByNameAndCode(subject.getName(), subject.getCode())) {
             subjectRepository.save(subject);
             auditService.record(branch, "CREATE_GRADE", "SUCCESS", "Created subject: " + subject.getName());
             red.addFlashAttribute("message", "Subject created successfully!");
         } else {
-            red.addFlashAttribute("error", "Invalid subject object.");
+            red.addFlashAttribute("error", "Subject  already exists by code.");
         }
         return "redirect:/admin/subjects";
     }

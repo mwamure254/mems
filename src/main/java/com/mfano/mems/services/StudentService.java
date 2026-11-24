@@ -1,8 +1,10 @@
 package com.mfano.mems.services;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -15,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class StudentService {
     private final StudentRepository studentRepository;
     private final AuditService auditService;
@@ -33,7 +36,7 @@ public class StudentService {
                 .toList();
     }
 
-    public List<Student> findByBranchActivStudent(Long id) {
+    public List<Student> findByBranchActiveStudent(Long id) {
         return studentRepository.findByBranch(id).stream()
                 .filter(entry -> entry.isActive() == true)
                 .toList();
@@ -67,7 +70,9 @@ public class StudentService {
 
     public void save(Long auth, Student entity, RedirectAttributes red) {
         if (entity != null) {
-            entity.setActive(true);
+            if ("active".equalsIgnoreCase(entity.getStatus())) {
+                entity.setActive(true);
+            } 
             studentRepository.save(entity);
             auditService.record(auth, "CREATE_STUDENT", "SUCCESS", "Created student");
             red.addFlashAttribute("message", "Student saved successfully.");
@@ -117,6 +122,9 @@ public class StudentService {
             existing.setGrade(entity.getGrade());
             existing.setStream(entity.getStream());
             existing.setStatus(entity.getStatus());
+            if ("active".equalsIgnoreCase(entity.getStatus())) {
+                entity.setActive(true);
+            } 
 
             studentRepository.save(existing);
             auditService.record(branch, "UPDATE_STUDENT", "SUCCESS", "Updated student");
@@ -138,7 +146,40 @@ public class StudentService {
     }
 
     public void transfer(Long branch, Long student, RedirectAttributes red) {
-        
+
     }
 
+    public Student findByReference(Long student) {
+        return studentRepository.findByReference(student);
+    }
+
+    public List<Student> getRecent(Long auth) {
+        return studentRepository.findTop10ByOrderByCreatedAtDesc().stream()
+                .filter(entry -> entry.getBranch() == auth)
+                .toList();
+    }
+
+    public List<Student> getStudentFilter(Long branch, String filter) {
+        LocalDate today = LocalDate.now();
+        LocalDateTime start;
+        LocalDateTime end;
+
+        // use equalsIgnoreCase so "day", "Day", "DAY" all work
+        if ("day".equalsIgnoreCase(filter)) {
+            start = today.atStartOfDay();
+            end = today.plusDays(1).atStartOfDay();
+        } else if ("month".equalsIgnoreCase(filter)) {
+            LocalDate firstOfMonth = today.withDayOfMonth(1);
+            start = firstOfMonth.atStartOfDay();
+            end = firstOfMonth.plusMonths(1).atStartOfDay();
+        } else if ("year".equalsIgnoreCase(filter)) {
+            LocalDate firstOfYear = today.withDayOfYear(1);
+            start = firstOfYear.atStartOfDay();
+            end = firstOfYear.plusYears(1).atStartOfDay();
+        } else {
+            return studentRepository.findByBranchOrderByCreatedAtDesc(branch); // fallback to all
+        }
+
+        return studentRepository.findBetween(start, end, branch);
+    }
 }

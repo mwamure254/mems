@@ -23,30 +23,19 @@ public class TransferService {
     private final StudentRepository studentRepository;
 
     @Transactional
-    public void saveIn(Long branch, Transfer entity, RedirectAttributes red) {
+    public void save(Long branch, Transfer entity, RedirectAttributes red) {
         if (entity != null) {
-            entity.setActive(true);
-            transferRepository.save(entity);
-            auditService.record(branch, "CREATE_TRANSFER", "SUCCESS", "Created tranfer: " + entity.getType());
-            red.addFlashAttribute("message", "Trasfer created successfully!");
-
-        } else {
-            red.addFlashAttribute("error", "Invalid transfer details.");
-        }
-    }
-
-    @Transactional
-    public void saveOut(Long branch, Transfer entity, RedirectAttributes red) {
-        if (entity != null) {
-            Student existing = studentService.findById(entity.getStudent());
-            existing.setActive(false);
-            existing.setStatus("Transferred");
-            studentRepository.save(existing);
-            auditService.record(branch, "TRANSFER_STUDENT", "SUCCESS", "Transferred student");
+            if ("out".equalsIgnoreCase(entity.getType())) {
+                Student existing = studentService.findByReference(entity.getStudent());
+                existing.setActive(false);
+                existing.setStatus("Transferred");
+                studentRepository.save(existing);
+                auditService.record(branch, "TRANSFER_STUDENT", "SUCCESS", "Transferred student");
+            }
 
             entity.setActive(true);
-            transferRepository.save(entity);
             auditService.record(branch, "CREATE_TRANSFER", "SUCCESS", "Created tranfer: " + entity.getType());
+            transferRepository.save(entity);
             red.addFlashAttribute("message", "Trasfer created successfully!");
 
         } else {
@@ -59,7 +48,7 @@ public class TransferService {
     }
 
     public List<Transfer> findByBranchAndType(Long id, String filter) {
-        return transferRepository.findByBranchAndType(id,filter);
+        return transferRepository.findByBranchAndType(id, filter);
     }
 
 }

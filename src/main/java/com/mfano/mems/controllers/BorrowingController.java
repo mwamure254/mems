@@ -2,6 +2,7 @@ package com.mfano.mems.controllers;
 
 import com.mfano.mems.services.StaffService;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -39,7 +40,8 @@ public class BorrowingController {
 
     @GetMapping("/{borrower}")
     public String borrowing(@AuthenticationPrincipal CustomUserDetails auth,
-            @PathVariable String borrower, Model model, RedirectAttributes red) {
+            @PathVariable String borrower, @RequestParam(required = false) String filter,
+            Model model, RedirectAttributes red) {
         userService.getPrices(auth, model);
         Map<Long, Student> student = new HashMap<>();
         Map<Long, Staff> staff = new HashMap<>();
@@ -52,14 +54,21 @@ public class BorrowingController {
             case "student":
                 for (Borrowing br : borrowingService.findByBranch(auth.getBranch().getId())) {
                     if (br.getBook() != null) {
-                        borrowed.put(br.getBook(), bookService.findById(br.getBook()));
+                        borrowed.put(br.getBook(), bookService.findByReference(br.getBook()));
                     }
                     if (br.getStudent() != null) {
-                        student.put(br.getStudent(), studentService.findById(br.getStudent()));
+                        student.put(br.getStudent(), studentService.findByReference(br.getStudent()));
                     }
                 }
+
+                List<Borrowing> studentBorrowing = (filter == null)
+                        ? borrowingService.studentBorrowings(auth.getBranch().getId())
+                        : borrowingService.getBorrowingFilter(auth.getBranch().getId(), filter).stream()
+                                .filter(entry -> entry.getStudent() != null)
+                                .toList();
+
                 try {
-                    model.addAttribute("borrowings", borrowingService.studentBorrowings(auth.getBranch().getId()));
+                    model.addAttribute("borrowings", studentBorrowing);
                     model.addAttribute("students", studentService.findByBranchAndActive(auth.getBranch().getId()));
                     model.addAttribute("borrower", student);
                     model.addAttribute("borrowed", borrowed);
@@ -70,8 +79,14 @@ public class BorrowingController {
                 break;
 
             case "staff":
+                List<Borrowing> staffBorrowing = (filter == null)
+                        ? borrowingService.staffBorrowings(auth.getBranch().getId())
+                        : borrowingService.getBorrowingFilter(auth.getBranch().getId(), filter).stream()
+                                .filter(entry -> entry.getStaff() != null)
+                                .toList();
+
                 try {
-                    model.addAttribute("borrowings", borrowingService.staffBorrowings(auth.getBranch().getId()));
+                    model.addAttribute("borrowings", staffBorrowing);
                     model.addAttribute("staff", staffService.findByBranchAndActive(auth.getBranch().getId()));
                     model.addAttribute("borrower", staff);
                     model.addAttribute("borrowed", borrowed);
@@ -81,6 +96,7 @@ public class BorrowingController {
                 }
                 dir = "library/staff-books";
                 break;
+
             default:
                 red.addAttribute("error", "Operation not successful.");
                 dir = "library/books";

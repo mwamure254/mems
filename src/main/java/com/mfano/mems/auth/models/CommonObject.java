@@ -7,12 +7,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -40,7 +37,7 @@ public abstract class CommonObject {
     private String name;
 
     @Column(unique = true)
-    private String reference; // e.g. LN-20261016-0001
+    private Long reference; // e.g. LN-20261016-0001
 
     private String description;
 
@@ -83,7 +80,7 @@ public abstract class CommonObject {
         this.createdAt = LocalDateTime.now();
 
         if (reference == null) {
-            this.reference = String.valueOf(ThreadLocalRandom.current().nextLong(100_000L, 900_000L));
+            this.reference = ThreadLocalRandom.current().nextLong(100_000L, 900_000L);
         }
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

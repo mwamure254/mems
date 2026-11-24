@@ -13,5 +13,7 @@ public interface MarkRepository extends JpaRepository<Marks, Long>{
     List<Marks> findByExamAndSubject(Long exam, Long subject);
 
     Marks findByStudentAndExamAndSubject(Long student, Long exam, Long subject);
+
+    Marks findByStudentAndExamAndSubjectAndGrade(Long student, Long exam, Long subject, Long grade);
     
 }

@@ -35,15 +35,15 @@ public class TransferController {
 
     @GetMapping
     public String transfers(@AuthenticationPrincipal CustomUserDetails auth,
-        @RequestParam(required = false) String filter,  Model model) {
+            @RequestParam(required = false) String filter, Model model) {
         userService.getPrices(auth, model);
         Map<Long, Student> student = new HashMap<>();
         for (Transfer t : transferService.findByBranch(auth.getBranch().getId())) {
-            student.put(t.getStudent(), studentService.findById(t.getStudent()));
+            student.put(t.getStudent(), studentService.findByReference(t.getStudent()));
         }
-        List<Transfer> transfers = (filter == null) 
-            ? transferService.findByBranch(auth.getBranch().getId())
-            : transferService.findByBranchAndType(auth.getBranch().getId(), filter);
+        List<Transfer> transfers = (filter == null)
+                ? transferService.findByBranch(auth.getBranch().getId())
+                : transferService.findByBranchAndType(auth.getBranch().getId(), filter);
 
         model.addAttribute("students", studentService.findByBranchAndActive(auth.getBranch().getId()));
         model.addAttribute("transfers", transfers);
@@ -51,26 +51,14 @@ public class TransferController {
         return "student/transfers";
     }
 
-    @PostMapping("/{type}")
+    @PostMapping("/save")
     public String recordTransfer(@AuthenticationPrincipal CustomUserDetails auth,
-            @ModelAttribute Transfer entity, RedirectAttributes red, @PathVariable String type) {
-        switch (type) {
-            case "in":
-                try {
-                    transferService.saveIn(auth.getBranch().getId(), entity, red);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    red.addFlashAttribute("error", e.getMessage());
-                }
-                break;
-            case "out":
-                try {
-                    transferService.saveOut(auth.getBranch().getId(), entity, red);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    red.addFlashAttribute("error", e.getMessage());
-                }
-                break;
+            @ModelAttribute Transfer entity, RedirectAttributes red) {
+        try {
+            transferService.save(auth.getBranch().getId(), entity, red);
+        } catch (Exception e) {
+            e.printStackTrace();
+            red.addFlashAttribute("error", e.getMessage());
         }
 
         return "redirect:/transfers";

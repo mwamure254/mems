@@ -54,24 +54,24 @@ public class MarkController {
         userService.getPrices(auth, model);
         Map<Long, Exam> exm = new HashMap<>();
 
+        List<Student> students = (grade == null)
+                ? studentService.findByBranch(auth.getBranch().getId())
+                : studentService.findByBranchAndGrade(auth.getBranch().getId(), grade);
+
         model.addAttribute("exams", examService.findByBranch(auth.getBranch().getId()));
         model.addAttribute("grades", gradeService.findAll());
         model.addAttribute("subjects", subjectService.findAll());
 
-        if (grade != null) {
-            List<Student> students = studentService.findByBranchAndGrade(auth.getBranch().getId(), grade);
+        // Load existing marks
+        Map<Long, Integer> existingMarks = new HashMap<>();
+        if (exam != null) {
+            markService.findByExamAndSubject(exam, subject)
+                    .forEach(m -> existingMarks.put(m.getStudent(), m.getScore()));
+            exm.put(exam, examService.findById(exam));
+            model.addAttribute("exam", exm);
             model.addAttribute("students", students);
-
-            // Load existing marks
-            Map<Long, Integer> existingMarks = new HashMap<>();
-            if (exam != null && subject != null) {
-                markService.findByExamAndSubject(exam, subject)
-                        .forEach(m -> existingMarks.put(m.getStudent(), m.getScore()));
-                exm.put(exam, examService.findById(exam));
-                model.addAttribute("exam", exm);
-            }
-            model.addAttribute("existingMarks", existingMarks);
         }
+        model.addAttribute("existingMarks", existingMarks);
 
         model.addAttribute("selectedExam", exam);
         model.addAttribute("selectedGrade", grade);
@@ -80,13 +80,13 @@ public class MarkController {
     }
 
     @PostMapping("/save")
-    public String saveMarks(@RequestParam Long exam,
+    public String saveMarks(@RequestParam Long exam, @RequestParam Long grade,
             @RequestParam Long subject, @AuthenticationPrincipal CustomUserDetails auth,
             @ModelAttribute MarkForm form, RedirectAttributes red) {
-                
+
         if (form != null && examService.findById(exam).isActive() != false) {
             form.getMarks().forEach(m -> {
-                Marks mark = markService.findByStudentAndExamAndSubject(m.getStudent(), exam, subject);
+                Marks mark = markService.findByStudentAndExamAndSubjectAndGrade(m.getStudent(), exam, subject, grade);
                 if (mark != null) {
                     mark.setScore(m.getScore());
                     mark.setLevel(getLevel(m.getScore()));
@@ -97,6 +97,7 @@ public class MarkController {
                     mark.setExam(exam);
                     mark.setSubject(subject);
                     mark.setScore(m.getScore());
+                    mark.setGrade(m.getGrade());
                     mark.setLevel(getLevel(m.getScore()));
                     mark.setPoints(getPoints(m.getScore()));
                     mark.setRemark(getRemark(m.getScore()));
@@ -109,7 +110,7 @@ public class MarkController {
         } else {
             red.addFlashAttribute("error", "Marks empty or exam closed.");
         }
-        return "redirect:/marks?exam=" + exam + "&grade=" + "&subject=" + subject + "&success";
+        return "redirect:/marks?exam=" + exam + "&grade=" + grade + "&subject=" + subject + "&success";
     }
 
     @GetMapping("/report-cards")
@@ -124,6 +125,8 @@ public class MarkController {
 
         if (grade != null) {
             model.addAttribute("students", studentService.findByBranchAndGrade(auth.getBranch().getId(), grade));
+        } else {
+
         }
 
         if (student != null && exam != null) {
@@ -156,7 +159,8 @@ public class MarkController {
                     String.format("%.1f%%", marks.stream().mapToInt(Marks::getScore).average().orElse(0)));
             model.addAttribute("averageLevel",
                     getLevel((int) marks.stream().mapToInt(Marks::getScore).average().orElse(0))); // Calculate
-            model.addAttribute("averagePoints", marks.stream().mapToInt(Marks::getPoints).sum() / (double) marks.size()); // Calculate
+            model.addAttribute("averagePoints",
+                    marks.stream().mapToInt(Marks::getPoints).sum() / (double) marks.size()); // Calculate
 
         }
 

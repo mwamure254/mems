@@ -79,10 +79,10 @@
       </a>
       <ul id="studentsMenu" class="nav-content collapse" data-bs-parent="#sidebar-nav">
         <li><a th:href="@{/students}"><i class="bi bi-key"></i>Learners</a></li>
-        <li sec:authorize="hasRole('PRINCIPAL')"><a th:href="@{/students/admission}"><i
+        <li sec:authorize="hasRole('PRINCIPAL')"><a th:href="@{/principal/admission}"><i
               class="bi bi-key"></i>Admission</a></li>
         <li><a th:href="@{/transfers}"><i class="bi bi-key"></i>Transfers</a></li>
-        <li><a th:href="@{/students/disciplinary}"><i class="bi bi-key"></i>Disciplinary</a></li>
+        <li><a th:href="@{/disciplinary}"><i class="bi bi-key"></i>Disciplinary</a></li>
         <li><a th:href="@{/marks/report-cards}"><i class="bi bi-key"></i>Report Cards</a></li>
       </ul>
     </li>

@@ -31,16 +31,20 @@ public class TermService {
                 .toList();
     }
 
+    public boolean existsByTAndY(int t, int y){
+        return termRepository.existsByTAndY(t,y);
+    }
+
     @Transactional
     public void save(Term term, RedirectAttributes red, Long branch) {
-        if (term != null) {
+        if (!existsByTAndY(term.getT(), term.getY())) {
             for (Term t : findActive()) {
                 t.setActive(false);
                 termRepository.save(term);
             }
             term.setActive(true);
-            termRepository.save(term);
             auditService.record(branch, "Create_term", "SUCCESS", "Term " + term.getT() + ", " + term.getY());
+            termRepository.save(term);
             red.addFlashAttribute(
                     "message",
                     "Session created successfully.");
@@ -48,7 +52,7 @@ public class TermService {
 
             red.addFlashAttribute(
                     "error",
-                    "Session not found.");
+                    "Session already exists by year.");
         }
     }
 
@@ -110,5 +114,4 @@ public class TermService {
                     "Session not found.");
         }
     }
-
 }

@@ -2,6 +2,7 @@ package com.mfano.mems.auth.services;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -25,16 +26,20 @@ public class GradeService {
         return gradeRepository.findById(id).orElse(null);
     }
 
+    public Grade findByName(String nm){
+        return gradeRepository.findByName(nm);
+    }
+
     public void save(EntityDto grade, RedirectAttributes red, Long branch) {
         Grade g = new Grade();
-        if (grade != null) {
+        if(findByName(grade.getEntyName()) == null){
             g.setName(grade.getEntyName());
             g.setDescription(grade.getEntyDesc());
-            gradeRepository.save(g);
             auditService.record(branch, "CREATE_GRADE", "SUCCESS", "Created grade: " + g.getName());
             red.addFlashAttribute("message", "Grade created successfully!");
+            gradeRepository.save(g);
         } else {
-            red.addFlashAttribute("error", "Invalid grade object.");
+            red.addFlashAttribute("error", "Grade already exists by name.");
         }
     }
 
@@ -43,8 +48,8 @@ public class GradeService {
         if (entity != null) {
             g.setName(entity.getEntyName());
             g.setDescription(entity.getEntyDesc());
-            gradeRepository.save(g);
             auditService.record(branch, "UPDATE_GRADE", "SUCCESS", "Updated grade: " + g.getName());
+            gradeRepository.save(g);
             redirectAttributes.addFlashAttribute(
                     "message",
                     "Grade updated successfully.");

@@ -58,19 +58,29 @@
 
                 <div class="col-md-4">
                     <label class="form-label small">Book</label>
-                    <select name="book" class="form-select" required>
+                    <input list="books" name="book" class="form-select" placeholder="Type to search book..."
+                        required>
+
+                    <datalist id="books">
                         <option value="">SELECT</option>
-                        <option th:each="b : ${books}" th:value="${b.id}" th:text="${b.name}">RAIN DROPS IN
-                            AFRICA</option>
-                    </select>
+                        <option th:each="b : ${books}" th:value="${b.reference}"
+                            th:text="${b.name + ' ' + b.category?.name + ' ' + b.reference}">
+                            JUSTIN
+                            NGAO</option>
+                    </datalist>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small">Staff</label>
-                    <select name="student" class="form-select" required>
+                    <input list="staff" name="staff" class="form-select" placeholder="Type to search staff..."
+                        required>
+
+                    <datalist id="staff">
                         <option value="">SELECT</option>
-                        <option th:each="s : ${staff}" th:value="${s.id}" th:text="${s.firstName + ' ' + s.lastName}">
-                            JEREMY TUNU Grade 1</option>
-                    </select>
+                        <option th:each="s : ${saff}" th:value="${s.reference}"
+                            th:text="${s.firstName + ' ' + s.otherName + ' ' + s.lastName + ' - ' +  s.reference}">
+                            JUSTIN
+                            NGAO</option>
+                    </datalist>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small">Due Date</label>

@@ -54,7 +54,7 @@ public class StudentController {
         model.addAttribute("grade", grade);
         model.addAttribute("grades", gradeService.findAll());
         model.addAttribute("selected", filter);
-        return "principal/admission";
+        return "principal/students";
     }
 
     @PostMapping("/save")
@@ -70,6 +70,21 @@ public class StudentController {
             red.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/students";
+    }
+
+    @PostMapping("/admission")
+    public String admitStudent(@ModelAttribute Student entity, @AuthenticationPrincipal CustomUserDetails auth,
+            RedirectAttributes red, @RequestParam("file") MultipartFile upload) {
+        try {
+            if (upload != null && !upload.isEmpty()) {
+                entity.setUpload(fileUpload.uploadFile(upload, "profiles", red));
+            }
+            studentService.save(auth.getBranch().getId(), entity, red);
+        } catch (Exception e) {
+            e.printStackTrace();
+            red.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/principal/admission";
     }
 
     @PostMapping("/update/{id}")

@@ -40,14 +40,6 @@ public class Student extends BaseObject {
     @Column(name = "branch_id")
     private Long branch;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "student_exams", joinColumns = @JoinColumn(name = "student_id"), inverseJoinColumns = @JoinColumn(name = "exam_id"))
-    private Set<Exam> exams = new HashSet<>();
-
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "student_fees", joinColumns = @JoinColumn(name = "student_id"), inverseJoinColumns = @JoinColumn(name = "fees_id"))
-    private Set<Fees> fees = new HashSet<>();
-
     public void setFirstName(String firstName) {
         if (firstName == null || firstName.isBlank()) {
             this.firstName = firstName;

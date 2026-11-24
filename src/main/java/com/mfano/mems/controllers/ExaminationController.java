@@ -37,7 +37,7 @@ public class ExaminationController {
 
     @GetMapping
     public String examination(
-            @RequestParam(required = false) Long exam,
+            @RequestParam(required = false) Long exam, 
             @RequestParam(required = false) Long grade,
             @RequestParam(required = false) Long subject,
             @AuthenticationPrincipal CustomUserDetails auth, Model model) {

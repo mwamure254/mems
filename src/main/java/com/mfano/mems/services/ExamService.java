@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.mfano.mems.auth.models.Term;
 import com.mfano.mems.auth.services.AuditService;
 import com.mfano.mems.models.Exam;
 import com.mfano.mems.repositories.ExamRepository;
@@ -32,20 +33,24 @@ public class ExamService {
     }
 
     public List<Exam> findByBranch(Long b) {
-        return examRepository.findByBranch(b);
+        return examRepository.findByBranchOrderByCreatedAtDesc(b);
     }
 
     public Exam findById(Long id) {
         return examRepository.findById(id).orElse(null);
     }
 
+    public boolean existsByNameAndTerm(String nm, Term t){
+        return examRepository.existsByNameAndTerm(nm, t);
+    }
+
     public String save(Long branch, Exam entity, RedirectAttributes red) {
-        if (entity != null) {
+        if (!existsByNameAndTerm(entity.getName(), entity.getTerm())) {
             examRepository.save(entity);
             auditService.record(branch, "CREATE_EXAM", "SUCCESS", "Created exam: " + entity.getName());
             red.addFlashAttribute("message", "Exam created successfully!");
         } else {
-            red.addFlashAttribute("error", "Invalid exam object.");
+            red.addFlashAttribute("error", "Exam already exists by term.");
         }
         return "redirect:/exams";
     }

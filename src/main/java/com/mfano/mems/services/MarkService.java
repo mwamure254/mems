@@ -36,4 +36,7 @@ public class MarkService {
         }
     }
 
+    public Marks findByStudentAndExamAndSubjectAndGrade(Long student, Long exam, Long subject, Long grade) {
+        return markRepository.findByStudentAndExamAndSubjectAndGrade(student, exam, subject, grade);
+    }
 }

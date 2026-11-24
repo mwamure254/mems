@@ -9,5 +9,7 @@ import com.mfano.mems.auth.models.Term;
 public interface TermRepository extends JpaRepository<Term, Long> {
 
     List<Term> findAllByOrderByCreatedAtDesc();
+
+    boolean existsByTAndY(int t, int y);
     
 }
