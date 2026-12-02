@@ -7,6 +7,9 @@ import com.mfano.mems.auth.models.BaseObject;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,7 +19,10 @@ import lombok.Setter;
 @Setter
 @Getter
 public class Attendance extends BaseObject{
-    private Long staffId;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "staff_id")
+    private Staff staff;
+    
     private LocalDate date;
     private LocalTime timeIn;
     private LocalTime timeOut;

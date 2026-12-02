@@ -66,7 +66,7 @@ public class AnnouncementController {
         RedirectAttributes red, @RequestParam("file") MultipartFile upload) {
         try {
             if (upload != null && !upload.isEmpty()) {
-                announcement.setUpload(fileUpload.uploadFile(upload, "profiles", red));
+                announcement.setUpload(fileUpload.uploadFile(upload, "documents", red));
             }
             announcementService.save(auth.getBranch().getId(), announcement, red);
         } catch (Exception e) {
@@ -83,7 +83,7 @@ public class AnnouncementController {
             RedirectAttributes redirectAttributes) {
         try {
             if (file != null && !file.isEmpty()) {
-                ann.setUpload(fileUpload.uploadFile(file, "profiles", redirectAttributes));
+                ann.setUpload(fileUpload.uploadFile(file, "documents", redirectAttributes));
             }
             announcementService.update(id, ann, redirectAttributes, auth.getBranch().getId());
         } catch (Exception e) {

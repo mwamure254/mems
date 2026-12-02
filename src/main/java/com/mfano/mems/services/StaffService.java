@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -133,10 +134,6 @@ public class StaffService {
         }
     }
 
-    public List<Staff> findByBranchAndActive(Long id) {
-        return staffRepository.findByBranchAndActive(id, true);
-    }
-
     public List<Staff> findStaffFilter(Long branch, String filter) {
         LocalDate today = LocalDate.now();
         LocalDateTime start;
@@ -159,6 +156,18 @@ public class StaffService {
         }
 
         return staffRepository.findBetween(start, end, branch);
+    }
+
+    public int countByBranchAndActive1(Long id) {
+        return staffRepository.countByBranchAndActiveAndJobType(id, true, "TEACHING");
+    }
+
+    public int countByBranchAndActive2(Long id) {
+        return staffRepository.countByBranchAndActiveAndJobType(id, true, "SUPPORT");
+    }
+
+    public List<Staff> findByBranchAndActive(Long id) {
+        return staffRepository.findByBranchAndActive(id, true);
     }
 
 }

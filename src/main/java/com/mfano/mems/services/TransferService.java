@@ -2,6 +2,7 @@ package com.mfano.mems.services;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -49,6 +50,10 @@ public class TransferService {
 
     public List<Transfer> findByBranchAndType(Long id, String filter) {
         return transferRepository.findByBranchAndType(id, filter);
+    }
+
+    public int countByBranch(Long id) {
+        return transferRepository.countByBranch(id);
     }
 
 }

@@ -117,7 +117,7 @@ public class FeeService {
 
             red.addFlashAttribute(
                     "error",
-                    "Disciplinary instance not found.");
+                    "Fees instance not found.");
         }
     }
 

@@ -88,8 +88,7 @@
                             </div>
                         </div>
 
-                        <button class="btn btn-outline-primary mb-2" data-bs-toggle="modal"
-                            data-bs-target="#addUser">
+                        <button class="btn btn-outline-primary mb-2" data-bs-toggle="modal" data-bs-target="#addUser">
 
                             <i class="bi bi-person"></i>
                             Add User
@@ -247,7 +246,8 @@
                                                 </small>
                                             </div>
                                             <div class="modal-footer">
-                                                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">
+                                                <button type="button" class="btn btn-sm btn-secondary"
+                                                    data-bs-dismiss="modal">
                                                     Cancel
                                                 </button>
                                                 <form th:action="@{/admin/users/delete/{id}(id=${u.id})}" method="post">
@@ -267,7 +267,8 @@
 
                                 <div class="modal-dialog modal-md modal-dialog-centered">
                                     <div class="modal-content">
-                                        <form th:action="@{/admin/users/update/{id}(id=${u.id})}" method="post" enctype="multipart/form-data" accept="image">
+                                        <form th:action="@{/admin/users/update/{id}(id=${u.id})}" method="post"
+                                            enctype="multipart/form-data" accept="image">
                                             <!-- HEADER -->
                                             <div class="modal-header border-0">
                                                 <h5 class="modal-title fw-bold">
@@ -545,15 +546,15 @@
                             </label>
                             <input name="file" type="file" class="form-control">
                         </div>
+                    </div>
 
-                        <div class="modal-footer border-0">
-                            <button type="reset" class="btn btn-sm btn-warning">
-                                Clear
-                            </button>
-                            <button type="submit" class="btn btn-sm btn-primary">
-                                Save
-                            </button>
-                        </div>
+                    <div class="modal-footer border-0">
+                        <button type="reset" class="btn btn-sm btn-warning">
+                            Clear
+                        </button>
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            Save
+                        </button>
                     </div>
                 </form>
             </div>

@@ -20,6 +20,9 @@ public class MarkService {
     public List<Marks> findByStudentAndExam(Long student, Long exam) {
         return markRepository.findByStudentAndExam(student, exam);
     }
+    public List<Marks> findByGradeAndExam(Long grade, Long exam) {
+        return markRepository.findByGradeAndExam(grade, exam);
+    }
 
     public List<Marks> findByExamAndSubject(Long exam, Long subject) {
         return markRepository.findByExamAndSubject(exam, subject);
@@ -27,6 +30,10 @@ public class MarkService {
 
     public Marks findByStudentAndExamAndSubject(Long student, Long exam, Long subject) {
         return markRepository.findByStudentAndExamAndSubject(student, exam, subject);
+    }
+
+    public List<Marks> findByBranch(Long branch){
+        return markRepository.findByBranch(branch);
     }
 
     public void save(Long auth, Marks entity, RedirectAttributes red) {

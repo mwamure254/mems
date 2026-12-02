@@ -1,6 +1,7 @@
 package com.mfano.mems.auth.controllers;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,6 +22,7 @@ import com.mfano.mems.dtos.UserDto;
 import com.mfano.mems.utils.documents.FileUpload;
 import com.mfano.mems.auth.services.BranchService;
 import com.mfano.mems.auth.services.ProfileService;
+import com.mfano.mems.auth.models.AuditEntry;
 import com.mfano.mems.auth.models.Profile;
 import com.mfano.mems.auth.models.User;
 import com.mfano.mems.auth.services.AuditService;
@@ -43,7 +45,8 @@ public class AdminController {
 
     // manage /GET/* module
     @GetMapping("/{option}")
-    public String manageAdmin(@AuthenticationPrincipal CustomUserDetails auth, @PathVariable String option, Model red) {
+    public String manageAdmin(@AuthenticationPrincipal CustomUserDetails auth, @PathVariable String option, 
+        @RequestParam(required = false) String filter, Model red) {
         userService.getPrices(auth, red);
 
         String dir = "redirect:/";
@@ -61,7 +64,11 @@ public class AdminController {
                 break;
 
             case "audits":
-                red.addAttribute("auditEntries", auditService.findAll());
+                List<AuditEntry> audits = (filter == null)
+                ? auditService.findAll()
+                : auditService.getAuditFilterAll(filter);
+
+                red.addAttribute("auditEntries", audits);
                 dir = "admin/audits";
                 break;
 

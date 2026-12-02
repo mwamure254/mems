@@ -13,12 +13,16 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.mfano.mems.auth.models.AuditEntry;
 import com.mfano.mems.auth.models.Grade;
+import com.mfano.mems.auth.services.AuditService;
 import com.mfano.mems.auth.services.GradeService;
 import com.mfano.mems.auth.services.UserService;
 import com.mfano.mems.config.CustomUserDetails;
 import com.mfano.mems.models.Student;
+import com.mfano.mems.services.StaffService;
 import com.mfano.mems.services.StudentService;
+import com.mfano.mems.services.TransferService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,6 +34,9 @@ public class PrincipalController {
     private final UserService userService;
     private final StudentService studentService;
     private final GradeService gradeService;
+    private final TransferService transferService;
+    private final StaffService staffService;
+    private final AuditService auditService;
 
     // manage /GET/* module
     @GetMapping("/{option}")
@@ -40,6 +47,11 @@ public class PrincipalController {
         String dir = "redirect:/";
         switch (option) {
             case "dashboard":
+                model.addAttribute("studentCount", studentService.countByBranchAndActive(auth.getBranch().getId()));
+                model.addAttribute("teacherCount", staffService.countByBranchAndActive1(auth.getBranch().getId()));
+                model.addAttribute("staffCount", staffService.countByBranchAndActive2(auth.getBranch().getId()));
+                model.addAttribute("transferCount", transferService.countByBranch(auth.getBranch().getId()));
+                model.addAttribute("enrollmentReport", studentService.getEnrollmentReports(auth.getBranch().getId()));
                 dir = "principal/index";
                 break;
                 
@@ -62,6 +74,15 @@ public class PrincipalController {
                 model.addAttribute("selected", filter);
 
                 dir = "principal/admission";
+                break;
+
+            case "audits":
+                List<AuditEntry> audits = (filter == null)
+                ? auditService.findByBranchAndActionContaining(auth.getBranch().getId(), "USER_LOG")
+                : auditService.getAuditFilterBranch(auth.getBranch().getId(), filter);
+
+                model.addAttribute("auditEntries", audits);
+                dir = "principal/audits";
                 break;
         }
 

@@ -283,7 +283,7 @@ public class UserService {
 
     // Expose user and profile
     public Model getPrices(CustomUserDetails auth, Model red) {
-        red.addAttribute("logActivities", auditService.findByActionContaining("USER_LOG"));
+        red.addAttribute("logActivities", auditService.findByAction("USER_LOG"));
 
         red.addAttribute("author", findByEmail(auth.getUsername()));
 

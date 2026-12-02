@@ -1,7 +1,5 @@
 package com.mfano.mems.controllers;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +30,7 @@ import com.mfano.mems.services.ExamService;
 import com.mfano.mems.services.MarkService;
 import com.mfano.mems.services.StudentService;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -80,9 +79,10 @@ public class MarkController {
     }
 
     @PostMapping("/save")
+    @Transactional
     public String saveMarks(@RequestParam Long exam, @RequestParam Long grade,
             @RequestParam Long subject, @AuthenticationPrincipal CustomUserDetails auth,
-            @ModelAttribute MarkForm form, RedirectAttributes red) {
+            @ModelAttribute MarkForm form, RedirectAttributes red, Model model) {
 
         if (form != null && examService.findById(exam).isActive() != false) {
             form.getMarks().forEach(m -> {
@@ -96,8 +96,8 @@ public class MarkController {
                     mark = new Marks();
                     mark.setExam(exam);
                     mark.setSubject(subject);
+                    mark.setGrade(grade);
                     mark.setScore(m.getScore());
-                    mark.setGrade(m.getGrade());
                     mark.setLevel(getLevel(m.getScore()));
                     mark.setPoints(getPoints(m.getScore()));
                     mark.setRemark(getRemark(m.getScore()));

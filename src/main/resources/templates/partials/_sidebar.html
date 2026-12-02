@@ -2,7 +2,7 @@
 <aside id="sidebar" class="sidebar">
 
   <div class="p-4 align-items-center text-center" th:unless="${author.branch?.name == 'HQ'}">
-    <div class="bg-warning rounded-circle me-2">
+    <div class="bg-warning rounded-circle">
       <i class="bx bxs-graduation text-dark" style="font-size:36px;"></i>
     </div>
     <div class="justify-content-center">
@@ -160,8 +160,9 @@
         <li><a th:href="@{/staff/teaching}"><i class="bi bi-key"></i>Teaching Staff</a></li>
         <li><a th:href="@{/staff/support}"><i class="bi bi-key"></i>Support Staff</a></li>
         <li><a th:href="@{/marks}"><i class="bi bi-key"></i>Student Marks</a></li>
-        <li><a th:href="@{/staff/subjects}"><i class="bi bi-key"></i>Subject Teachers</a></li>
-        <li sec:authorize="hasAnyRole('PRINCIPAL')"><a th:href="@{/staff/audits}"><i class="bi bi-key"></i>Audit
+        <li><a th:href="@{/class-teachers}"><i class="bi bi-key"></i>Class Teachers</a></li>
+        <li><a th:href="@{/subject-teachers}"><i class="bi bi-key"></i>Subject Teachers</a></li>
+        <li sec:authorize="hasAnyRole('PRINCIPAL')"><a th:href="@{/principal/audits}"><i class="bi bi-key"></i>Audit
             Logs</a></li>
       </ul>
     </li>
@@ -173,7 +174,7 @@
     </li><!-- End Report Cards Nav -->
 
     <!-- ATTENDANCE -->
-    <li class="nav-item">
+    <li class="nav-item" th:unless="${author.branch?.name == 'HQ'}">
       <a class="nav-link collapsed" href="/attendance"><i class="bi bi-clock-fill me-2"></i> Staff Attendance</a>
     </li><!-- End ATTENDANCE Nav -->
 

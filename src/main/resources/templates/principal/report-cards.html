@@ -102,6 +102,10 @@
                                 BRIAN MRAMBA</option>
                         </select>
                     </div>
+
+                    <small class="text-muted d-block mt-2 text-center">Choose an exam, grade and learner to see report.
+                        Create
+                        exams first if the lists are empty</small>
                 </form>
             </div>
         </div>
@@ -127,7 +131,8 @@
                             <i class="bx bxs-graduation text-white fs-4"></i>
                         </div>
                     </div>
-                    <h4 class="fw-bold mb-0" style="color:#013220;"><span th:text="${author.branch?.name + ' ' + author.branch?.type}"></span> SCHOOL</h4>
+                    <h4 class="fw-bold mb-0" style="color:#013220;"><span
+                            th:text="${author.branch?.name + ' ' + author.branch?.type}"></span> SCHOOL</h4>
                     <small class="text-muted" th:text="'Learner Progress Report - ' + ${exam}">Learner Progress
                         Report - END
                         TERM EXAM - Term 1 2027</small>
@@ -186,7 +191,9 @@
                             <td class="text-center" th:text="${totalScore}">510</td>
                             <td class="text-center" th:text="${totalPoints}">48</td>
                             <td colspan="3" class="text-center">
-                                Average: <span th:text="${'Score ' + averageScore + ', Points ' + averagePoints + ', Level ' + averageLevel}">72.8%</span></td>
+                                Average: <span
+                                    th:text="${'Score ' + averageScore + ', Points ' + averagePoints + ', Level ' + averageLevel}">72.8%</span>
+                            </td>
                         </tr>
                     </tfoot>
                 </table>
@@ -225,13 +232,6 @@
                 </div>
             </div>
         </div>
-
-        <!-- EMPTY STATE -->
-        <div th:if="${reportCard == null}" class="text-center text-muted mt-5">
-            <i class="fa-solid fa-file-lines fa-3x mb-3"></i>
-            <p>Select Exam, Grade and Student to view report card</p>
-        </div>
-
     </main><!-- End #main -->
 
     <!-- =====footer===== -->
@@ -241,7 +241,7 @@
             let printContents = document.getElementById('reportCardPrint').innerHTML;
             let w = window.open('', '', 'height=900,width=800');
             w.document.write('<html><head><title>Report Card</title>');
-            w.document.write('<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">');
+            w.document.write('<link href="/css/bootstrap.min.css" rel="stylesheet">');
             w.document.write('</head><body>');
             w.document.write(printContents);
             w.document.write('</body></html>');

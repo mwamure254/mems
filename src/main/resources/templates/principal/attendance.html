@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<th:block th:replace="~{partials/_header :: common_header(~{::title/text()},~{::link},~{::meta})}">
+    <!-- Custom meta data for this template-->
+    <meta name="description" content="mems attendance page">
+    <meta name="author" content="mfano">
+    <!-- Custom title for this page-->
+    <title>MEMS | Atendance</title>
+    <!-- Custom styles for this page-->
+</th:block>
+
+<body class="profile-page">
+
+    <!-- ======= Header ======= -->
+    <th:block th:insert="~{partials/_topbar}" />
+    <!-- =====End Header===== -->
+
+    <!-- ======= Sidebar ======= -->
+    <th:block th:insert="~{partials/_sidebar}" />
+    <!-- =====End Sidebar=====-->
+
+    <main id="main" class="main">
+
+        <!-- Page Heading -->
+        <div class="pagetitle d-sm-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h1 class="h3 mb-1">
+                    Attendance</h1>
+                <p class="mb-0 text-muted small">
+                    Staff attendance information.
+                </p>
+            </div>
+
+            <!-- Breadcrumb -->
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/}">
+                            <i class="bi bi-house-door me-1"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/}">User</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Attendance</li>
+                </ol>
+            </nav>
+        </div><!-- End Page Title -->
+
+        <div class="card border-0">
+            <!-- Card Header -->
+            <div class="card-header py-3">
+                <!-- HEADER -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h5 class="fw-bold mb-0"
+                            th:text="${signedCount} + ' of ' + ${totalTeachers} + ' staff signed in'">2 of 7 teachers
+                            signed in</h5>
+                    </div>
+                    <!-- DATE PICKER -->
+                    <form method="get" class="d-flex">
+                        <input type="date" name="date" class="form-control" th:value="${selectedDate}"
+                            onchange="this.form.submit()">
+                    </form>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>S-NUMBER</th>
+                            <th>STAFF</th>
+                            <th>TIME-IN</th>
+                            <th>TIME-OUT</th>
+                            <th class="text-end">ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="a, stat : ${attendanceList}">
+                            <td class="fw-semibold text-uppercase" th:text="${stat.count}">CORNELIUS SADIK</td>
+                            <td class="fw-semibold text-uppercase" th:text="${a.staff?.staffNumber}">2245</td>
+                            <td><span class="badge bg-light text-dark" th:text="${a.staff?.firstName}">TSC</span></td>
+                            <td th:text="${a.timeIn != null ? #temporals.format(a.timeIn, 'HH:mm') : '-'}">10:37</td>
+                            <td th:text="${a.timeOut != null ? #temporals.format(a.timeOut, 'HH:mm') : '-'}">10:37</td>
+                            <td class="text-end">
+                                <!-- TIME IN BUTTON -->
+                                <form th:if="${a.timeIn == null}" th:action="@{/attendance/time-in/{id}(id=${a.id})}" method="post"
+                                    class="d-inline">
+                                    <input type="hidden" name="date" th:value="${a.date}">
+                                    <button type="submit" class="btn btn-sm text-white"
+                                        style="background:#00a67e; border-radius:8px;">
+                                        <i class="fa-solid fa-right-to-bracket"></i> clock in
+                                    </button>
+                                </form>
+
+                                <!-- TIME OUT BUTTON -->
+                                <form th:if="${a.timeIn != null && a.timeOut == null}"
+                                    th:action="@{/attendance/time-out/{id}(id=${a.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="date" th:value="${a.date}">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                        style="border-radius:8px;">
+                                        <i class="fa-solid fa-right-from-bracket"></i> clock out
+                                    </button>
+                                </form>
+
+                                <!-- DONE -->
+                                <span th:if="${a.timeIn != null && a.timeOut != null}"
+                                    class="text-muted small">Signed</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="card-footer bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Records are maintained for security and accountability.
+                    </small>
+                    <span class="badge bg-secondary" th:if="${attendance != null}"
+                        th:text="${#lists.size(attendance) + ' Entries'}">0 Entries</span>
+                </div>
+            </div>
+        </div>
+    </main><!-- End #main -->
+
+    <!-- =====footer===== -->
+    <th:block th:insert="~{partials/_footer}" />
+
+</body>
+
+</html>

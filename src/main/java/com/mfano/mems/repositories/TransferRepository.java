@@ -11,5 +11,7 @@ public interface TransferRepository extends JpaRepository<Transfer, Long> {
     List<Transfer> findByBranch(Long id);
 
     List<Transfer> findByBranchAndType(Long id, String filter);
+
+    Integer countByBranch(Long id);
     
 }

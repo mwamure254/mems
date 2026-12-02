@@ -31,5 +31,7 @@ public interface StaffRepository extends JpaRepository<Staff, Long>{
             @Param("auth") Long auth);
 
     Staff findByStaffNumber(String key);
+
+    Integer countByBranchAndActiveAndJobType(Long id, boolean active, String string);
     
 }

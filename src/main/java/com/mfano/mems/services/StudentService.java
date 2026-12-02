@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.mfano.mems.auth.services.AuditService;
+import com.mfano.mems.dtos.EnrollmentReport;
 import com.mfano.mems.models.Student;
 import com.mfano.mems.repositories.StudentRepository;
 
@@ -28,6 +29,10 @@ public class StudentService {
 
     public List<Student> findByBranch(Long id) {
         return studentRepository.findByBranch(id);
+    }
+
+    public int countByBranchAndActive(Long br){
+        return studentRepository.countByBranchAndActive(br, true);
     }
 
     public List<Student> findByBranchAndGrade(Long id, Long grade) {
@@ -66,6 +71,10 @@ public class StudentService {
 
     public Student findById(Long id) {
         return studentRepository.findById(id).orElse(null);
+    }
+
+    public List<EnrollmentReport> getEnrollmentReports(Long branch) {
+        return studentRepository.findEnrollmentReport(branch);
     }
 
     public void save(Long auth, Student entity, RedirectAttributes red) {

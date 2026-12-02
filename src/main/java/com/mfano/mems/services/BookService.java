@@ -4,7 +4,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.mfano.mems.auth.models.BaseObject;
 import com.mfano.mems.auth.services.AuditService;
 import com.mfano.mems.models.Book;
 import com.mfano.mems.repositories.BookRepository;

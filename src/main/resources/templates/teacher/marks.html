@@ -79,7 +79,7 @@
                         </select>
                     </div>
                 </form>
-                <small class="text-muted d-block mt-2">Choose an exam, grade and subject to enter marks. Create
+                <small class="text-muted d-block mt-2 text-center">Choose an exam, grade and subject to enter marks. Create
                     exams and subjects first if the lists are empty</small>
             </div>
         </div>
@@ -89,7 +89,7 @@
             <div class="card-body p-0">
                 <form th:action="@{/marks/save}" method="post">
                     <input type="hidden" name="exam" th:value="${selectedExam}">
-                    <input type="hidden" name="grade" th:value="${selectedExam}">
+                    <input type="hidden" name="grade" th:value="${selectedGrade}">
                     <input type="hidden" name="subject" th:value="${selectedSubject}">
 
                     <div class="table-responsive">
