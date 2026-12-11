@@ -137,7 +137,7 @@
                                 Staff number
                             </td>
 
-                            <td th:text="${st.teacher?.firstName + ' ' + st.teacher?.lastName}">
+                            <td th:text="${st.teacher?.firstName + ' ' + st.teacher?.otherName + ' ' + st.teacher?.lastName}">
                                 Teacher name
                             </td>
                             <td th:text="${st.grade?.name}">

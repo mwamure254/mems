@@ -88,6 +88,21 @@
                             </div>
                         </div>
 
+                        <!-- Filter -->
+                        <div class="btn-group mr-2 mb-2 px-2">
+                            <button type="button" class="btn btn-sm btn-outline-info dropdown-toggle"
+                                data-bs-toggle="dropdown">
+                                <i class="bi bi-filter bi-sm m-1"></i>Filter
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right shadow">
+                                <h6 class="dropdown-header">Filter By Branch</h6>
+                                <a class="dropdown-item" th:href="@{/admin/users(filter=${b.id})}" th:each="b : ${stores}"
+                                    th:text="${b.name + ' ' + b.type}">Grade</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" th:href="@{/admin/users}">All Entries</a>
+                            </div>
+                        </div>
+
                         <button class="btn btn-outline-primary mb-2" data-bs-toggle="modal" data-bs-target="#addUser">
 
                             <i class="bi bi-person"></i>
@@ -146,7 +161,7 @@
                             </td>
 
                             <!-- BRANCH -->
-                            <td th:text="${u.branch != null ? u.branch.name : 'No Branch'}"></td>
+                            <td th:text="${u.branch != null ? u.branch.name + ' ' + u.branch?.type : ' - '}"></td>
                             <!-- STATUS -->
                             <td>
                                 <span th:if="${u.active}" class="badge bg-success">
@@ -403,7 +418,7 @@
                                             </div>
 
                                             <!-- FOOTER -->
-                                            <div class="modal-footer border-0">
+                                            <div class="modal-footer">
                                                 <button type="reset" class="btn btn-sm btn-warning">
                                                     Clear
                                                 </button>
@@ -548,7 +563,7 @@
                         </div>
                     </div>
 
-                    <div class="modal-footer border-0">
+                    <div class="modal-footer">
                         <button type="reset" class="btn btn-sm btn-warning">
                             Clear
                         </button>

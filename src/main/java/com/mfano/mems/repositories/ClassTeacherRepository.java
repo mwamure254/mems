@@ -11,8 +11,7 @@ public interface ClassTeacherRepository extends JpaRepository<ClassTeacher, Long
 
     List<ClassTeacher> findByBranchOrderByCreatedAtDesc(Long b);
 
-    boolean existsByGradeAndActive(Long grade, boolean b);
-
     ClassTeacher findByBranchAndGrade(Long branch, Grade grade);
+
     
 }

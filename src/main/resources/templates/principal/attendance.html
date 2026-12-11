@@ -72,7 +72,7 @@
                     <thead class="table-light">
                         <tr>
                             <th>#</th>
-                            <th>S-NUMBER</th>
+                            <th>USIN</th>
                             <th>STAFF</th>
                             <th>TIME-IN</th>
                             <th>TIME-OUT</th>
@@ -82,14 +82,14 @@
                     <tbody>
                         <tr th:each="a, stat : ${attendanceList}">
                             <td class="fw-semibold text-uppercase" th:text="${stat.count}">CORNELIUS SADIK</td>
-                            <td class="fw-semibold text-uppercase" th:text="${a.staff?.staffNumber}">2245</td>
-                            <td><span class="badge bg-light text-dark" th:text="${a.staff?.firstName}">TSC</span></td>
+                            <td th:text="${a.staff?.staffNumber}">2245</td>
+                            <td th:text="${a.staff?.firstName + ' ' + a.staff?.lastName}">TSC</td>
                             <td th:text="${a.timeIn != null ? #temporals.format(a.timeIn, 'HH:mm') : '-'}">10:37</td>
                             <td th:text="${a.timeOut != null ? #temporals.format(a.timeOut, 'HH:mm') : '-'}">10:37</td>
                             <td class="text-end">
                                 <!-- TIME IN BUTTON -->
-                                <form th:if="${a.timeIn == null}" th:action="@{/attendance/time-in/{id}(id=${a.id})}" method="post"
-                                    class="d-inline">
+                                <form th:if="${a.timeIn == null}" th:action="@{/attendance/time-in/{id}(id=${a.staff?.id})}" method="post"
+                                    class="d-inline"> 
                                     <input type="hidden" name="date" th:value="${a.date}">
                                     <button type="submit" class="btn btn-sm text-white"
                                         style="background:#00a67e; border-radius:8px;">
@@ -99,7 +99,7 @@
 
                                 <!-- TIME OUT BUTTON -->
                                 <form th:if="${a.timeIn != null && a.timeOut == null}"
-                                    th:action="@{/attendance/time-out/{id}(id=${a.id})}" method="post" class="d-inline">
+                                    th:action="@{/attendance/time-out/{id}(id=${a.staff?.id})}" method="post" class="d-inline">
                                     <input type="hidden" name="date" th:value="${a.date}">
                                     <button type="submit" class="btn btn-sm btn-outline-secondary"
                                         style="border-radius:8px;">
@@ -123,8 +123,8 @@
                         <i class="bi bi-info-circle me-1"></i>
                         Records are maintained for security and accountability.
                     </small>
-                    <span class="badge bg-secondary" th:if="${attendance != null}"
-                        th:text="${#lists.size(attendance) + ' Entries'}">0 Entries</span>
+                    <span class="badge bg-secondary" th:if="${attendanceList != null}"
+                        th:text="${#lists.size(attendanceList) + ' Entries'}">0 Entries</span>
                 </div>
             </div>
         </div>

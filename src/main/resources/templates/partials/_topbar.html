@@ -14,8 +14,8 @@
   <div class="search-bar">
     <form class="search-form d-flex align-items-center" method="GET" th:action="@{/search}">
 
-      <input type="text" name="query" placeholder="Search through tables..." title="Enter search keyword"
-        required minlength="2" autocomplete="on">
+      <input type="text" name="query" placeholder="Search through tables..." title="Enter search keyword" required
+        minlength="2" autocomplete="on">
 
       <button type="submit" title="Search">
         <i class="bi bi-search"></i>
@@ -178,9 +178,10 @@
 
         <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
 
-          <img th:src="${author.image == null or author.image.isEmpty() or '/profiles/' + author.image == null or author.image == ''
-        ? '/image/profile-img.jpg'
-        : '/profiles/' + author.image}" alt="MY" class="rounded-circle" height="38" width="38">
+          <span class="username" sec:authentication="name">User</span>
+          <img th:src="${author.image == null or author.image.isEmpty() or '/profiles/' + author.image == null or author.image == ''}
+        ? ''
+        : @{/profiles/{filename}(filename=${author.image})}" class="rounded-circle" height="38" width="38">
 
         </a>
 

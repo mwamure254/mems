@@ -231,7 +231,7 @@
                                 <tr th:each="a, stat : ${students}">
                                     <td th:text="${stat.count}">11</td>
                                     <td th:text="${#temporals.format(a.createdAt, 'yyyy-MM-dd')}">2026-10-29</td>
-                                    <td th:text="${a.firstName + ' ' + a.lastName}">
+                                    <td th:text="${a.firstName + ' ' + a.otherName +  ' ' + a.lastName}">
                                         JUSTIN NGAO</td>
                                     <td th:text="${grade[a.grade]?.name}">
                                     </td>

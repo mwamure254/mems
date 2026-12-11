@@ -36,8 +36,8 @@ public class StudentController {
     private final FileUpload fileUpload;
 
     @GetMapping
-    public String students(@AuthenticationPrincipal CustomUserDetails auth, 
-        @RequestParam(required = false) Long filter, Model model) {
+    public String students(@AuthenticationPrincipal CustomUserDetails auth,
+            @RequestParam(required = false) Long filter, Model model) {
         userService.getPrices(auth, model);
 
         Map<Long, Grade> grade = new HashMap<>();
@@ -46,9 +46,9 @@ public class StudentController {
                 grade.put(s.getGrade(), gradeService.findById(s.getGrade()));
             }
         }
-        List<Student> students = (filter == null) 
-            ? studentService.findByBranch(auth.getBranch().getId()) 
-            : studentService.findByBranchAndGrade(auth.getBranch().getId(), filter);
+        List<Student> students = (filter == null)
+                ? studentService.findByBranch(auth.getBranch().getId())
+                : studentService.findByBranchAndGrade(auth.getBranch().getId(), filter);
 
         model.addAttribute("students", students);
         model.addAttribute("grade", grade);
@@ -85,6 +85,36 @@ public class StudentController {
             red.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/principal/admission";
+    }
+
+    @PostMapping("/move/all")
+    public String moveStudents(@RequestParam Long filter, @RequestParam("grade") Long entity,
+            @AuthenticationPrincipal CustomUserDetails auth,
+            RedirectAttributes red) {
+        try {
+            if (filter != null) {
+                studentService.moveAll(filter, entity, red, auth.getBranch().getId());
+            } else {
+                red.addFlashAttribute("error", "No grade selected to move.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            red.addAttribute("error", "Operation not successful.");
+        }
+        return "redirect:/students";
+    }
+
+    @PostMapping("/move/{id}")
+    public String moveStudent(@PathVariable Long id, @RequestParam("grade") Long entity,
+            @AuthenticationPrincipal CustomUserDetails auth,
+            RedirectAttributes redirectAttributes) {
+        try {
+            studentService.move(id, entity, redirectAttributes, auth.getBranch().getId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            redirectAttributes.addAttribute("error", "Operation not successful.");
+        }
+        return "redirect:/students";
     }
 
     @PostMapping("/update/{id}")

@@ -6,7 +6,7 @@
     <meta name="description" content="mems students page">
     <meta name="author" content="mfano">
     <!-- Custom title for this page-->
-    <title>MEMS | students</title>
+    <title>MEMS | Students</title>
     <!-- Custom styles for this page-->
 </th:block>
 
@@ -53,7 +53,7 @@
 
         <div class="card borde-0">
             <!-- Card Header -->
-            <div class="card-header py-3">
+            <div class="card-header py-2">
                 <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between">
 
                     <!-- SEARCH -->
@@ -69,7 +69,7 @@
                     </div>
                     <div class="mt-3 mt-md-0 d-flex flex-wrap">
                         <!-- Export -->
-                        <div class="btn-group mr-2 mb-2">
+                        <div class="btn-group mx-2">
                             <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle"
                                 data-bs-toggle="dropdown">
                                 <i class="bi bi-download bi-sm m-1"></i>Export
@@ -88,7 +88,7 @@
                         </div>
 
                         <!-- Filter -->
-                        <div class="btn-group mr-2 mb-2 px-2">
+                        <div class="btn-group">
                             <button type="button" class="btn btn-sm btn-outline-warning dropdown-toggle"
                                 data-bs-toggle="dropdown">
                                 <i class="bi bi-filter bi-sm m-1"></i>Filter
@@ -102,8 +102,11 @@
                             </div>
                         </div>
 
-                        <button class="btn btn-outline-primary mr-2 mb-2" data-bs-toggle="modal"
-                            data-bs-target="#studentModal">
+                        <button class="btn btn-outline-info mx-2" data-bs-toggle="modal" data-bs-target="#moveStudents">
+                            <i class="bi bi-arrow-left-right"></i> Move students
+                        </button>
+
+                        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#studentModal">
                             <i class="bi bi-plus"></i> Admit student
                         </button>
                     </div>
@@ -116,7 +119,7 @@
                     <thead class="table-light">
                         <tr>
                             <th>#</th>
-                            <th>ADM NO</th>
+                            <th>ADM</th>
                             <th>NAME</th>
                             <th>GENDER</th>
                             <th>GRADE</th>
@@ -130,9 +133,10 @@
                         <tr th:each="s, stat : ${students}">
                             <td th:text="${stat.count}">#</td>
                             <td th:text="${s.admissionNumber}">001</td>
-                            <td th:text="${s.firstName + ' ' + s.lastName}">BRIAN MRAMBA</td>
+                            <td th:text="${s.firstName + ' ' + s.otherName + ' ' + s.lastName}">BRIAN MRAMBA</td>
                             <td th:text="${s.gender}">Male</td>
-                            <td th:text="${grade[s.grade] == null ? 'NONE' : grade[s.grade]?.name}">Grade 2 RED
+                            <td th:text="${grade[s.grade] == null ? 'NONE' : grade[s.grade]?.name}" class="text-info">
+                                Grade 2 RED
                             </td>
                             <td th:text="${s.parentName}">SHIDA MRAMBA</td>
                             <td th:text="${s.parentPhone}">0711554411</td>
@@ -165,6 +169,10 @@
                             </td>
                             <td class="text-end">
                                 <div class="btn-group">
+                                    <a class="text-info m-1" data-bs-toggle="modal"
+                                        th:data-bs-target="'#moveStudent' + ${s.id}" title="Move">
+                                        <i class="bi bi-arrow-left-right"></i>
+                                    </a>
                                     <!-- EDIT -->
                                     <a class="text-primary m-1" data-bs-toggle="modal"
                                         th:data-bs-target="'#editStudent' + ${s.id}" title="Edit">
@@ -216,7 +224,7 @@
                                                 </button>
                                                 <form th:action="@{/students/toggle/{id}(id=${s.id})}" method="post">
                                                     <button type="submit" class="" th:class="${s.active}
-                                            ? 'btn btn-sm btn-danger'
+                                            ? 'btn btn-sm btn-warning'
                                             : 'btn btn-sm btn-success'">
                                                         <span th:text="${s.active ? 'Deactivate' : 'Activate'}">
                                                             Toggle <span>
@@ -227,6 +235,53 @@
                                     </div>
                                 </div>
                                 <!--END TOGGLE MODAL-->
+
+                                <!-- MOVE MODAL -->
+                                <div class="modal fade" th:id="'moveStudent' + ${s.id}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+
+                                        <form th:action="@{/students/move/{id}(id=${s.id})}" method="post">
+                                            <div class="modal-content">
+                                                <div class="modal-header border-0">
+                                                    <h5 class="modal-title fw-bold">
+                                                        Move Student
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal">
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body text-start">
+                                                    Are you sure you want to move this student from
+                                                    <strong th:text="${grade[s.grade]?.name}">
+                                                        this student
+                                                    </strong>?
+                                                    <br>
+                                                    <small class="text-danger">
+                                                        This action can only be undone at a fee.
+                                                    </small>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Move to Grade*</label>
+                                                        <select name="grade" id="stuGrade" class="form-select" required>
+                                                            <option value="">Select Grade</option>
+                                                            <option th:each="g : ${grades}" th:value="${g.id}"
+                                                                th:text="${g.name}">Grade 1 RED
+                                                            </option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-sm btn-secondary"
+                                                        data-bs-dismiss="modal">
+                                                        Cancel
+                                                    </button>
+                                                    <button type="submit" class="btn btn-sm btn-warning">
+                                                        Move
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div><!--END MOVE MODAL-->
 
                                 <!-- DELETE MODAL -->
                                 <div class="modal fade" th:id="'deleteStudent' + ${s.id}" tabindex="-1">
@@ -256,7 +311,6 @@
                                                 </button>
                                                 <form th:action="@{/students/delete/{id}(id=${s.id})}" method="post">
                                                     <button type="submit" class="btn btn-sm btn-danger">
-                                                        <i class="bi bi-trash"></i>
                                                         Delete
                                                     </button>
                                                 </form>
@@ -524,20 +578,67 @@
         </div>
     </div>
 
+    <!-- MOVE MODAL -->
+    <div class="modal fade" id="moveStudents" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+
+            <form th:action="@{/students/move/all}" method="post">
+                <input type="hidden" name="filter" id="filter" th:value="${selected}">
+
+                <div class="modal-content">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold">
+                            Move Student
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal">
+                        </button>
+                    </div>
+                    <div class="modal-body text-start">
+                        Are you sure you want to move students from
+                        <strong>
+                            filter grade
+                        </strong>?
+                        <br>
+                        <small class="text-danger">
+                            This action can only be undone at a fee.
+                        </small>
+
+                        <div class="mb-3">
+                            <label class="form-label">Move to Grade*</label>
+                            <select name="grade" id="stuGrade" class="form-select" required>
+                                <option value="">Select Grade</option>
+                                <option th:each="g : ${grades}" th:value="${g.id}" th:text="${g.name}">Grade 1 RED
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-sm btn-warning">
+                            Move
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div><!--END MOVE MODAL-->
+
     <!-- =====footer===== -->
     <th:block th:insert="~{partials/_footer}" />
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const dataTable = new simpleDatatables.DataTable("#studentTable", {
-                perPage: 10,
+                perPage: 20,
                 perPageSelect: false, // hides entries dropdown
                 searchable: false, // removes search box
                 sortable: false, // removes up/down arrows
 
                 labels: {
                     info: "Showing {start} to {end} of {rows} learners" // 1. Keep X to Y entries text
-                    
+
                 },
                 layout: {
                     top: "", // nothing on top

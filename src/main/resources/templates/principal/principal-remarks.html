@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<th:block th:replace="~{partials/_header :: common_header(~{::title/text()},~{::link},~{::meta})}">
+    <!-- Custom meta data for this template-->
+    <meta name="description" content="mems principal remarks page">
+    <meta name="author" content="mfano">
+    <!-- Custom title for this page-->
+    <title>MEMS | Principal Remarks</title>
+    <!-- Custom styles for this page-->
+</th:block>
+
+<body>
+
+    <!-- ======= Header ======= -->
+    <th:block th:insert="~{partials/_topbar}" />
+    <!-- =====End Header===== -->
+
+    <!-- ======= Sidebar ======= -->
+    <th:block th:insert="~{partials/_sidebar}" />
+    <!-- =====End Sidebar=====-->
+
+    <main id="main" class="main">
+
+        <!-- Page Heading -->
+        <div class="pagetitle d-sm-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h1 class="fw-bold mb-1">
+                    Principal remarks
+                </h1>
+
+                <p class="text-muted mb-0">
+                    All performance remarks for the school
+                </p>
+            </div>
+
+            <!-- Breadcrumb -->
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/}">
+                            <i class="bi bi-house-door me-1"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/}">Remarks</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Principal</li>
+                </ol>
+            </nav>
+        </div><!-- End Page Title -->
+
+        <div class="card borde-0">
+            <!-- Card Header -->
+            <div class="card-header py-3">
+                <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between">
+
+                    <!-- SEARCH -->
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="text" id="remarkSearch" class="form-control"
+                                onkeyup="searchTable('remarkSearch', 'remarksTable')" placeholder="Search remarks...">
+                        </div>
+                    </div>
+                    <div class="mt-3 mt-md-0 d-flex flex-wrap">
+                        <!-- Export -->
+                        <div class="btn-group mr-2 mb-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                data-bs-toggle="dropdown">
+                                <i class="bi bi-download bi-sm m-1"></i>Export
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right shadow">
+                                <h6 class="dropdown-header">Export Records</h6>
+                                <a class="dropdown-item" th:href="@{/remarks/school/export/excel(filter=${filter})}"><i
+                                        class="bi bi-file-excel bi-sm bi-fw mr-2 text-success"></i>Excel</a>
+                                <a class="dropdown-item" th:href="@{/remarks/school/export/pdf(filter=${filter})}"><i
+                                        class="bi bi-file-pdf bi-sm bi-fw mr-2 text-danger"></i>PDF</a>
+                                <a class="dropdown-item" th:href="@{/remarks/school/export/word(filter=${filter})}"><i
+                                        class="bi bi-file-word bi-sm bi-fw mr-2 text-primary"></i>WORD</a>
+                            </div>
+                        </div>
+
+                        <!-- Filter -->
+                        <div class="btn-group mr-2 mb-2 px-2">
+                            <button type="button" class="btn btn-sm btn-outline-warning dropdown-toggle"
+                                data-bs-toggle="dropdown">
+                                <i class="bi bi-filter bi-sm m-1"></i>Filter
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right shadow">
+                                <h6 class="dropdown-header">Filter Remarks</h6>
+                                <a class="dropdown-item" th:href="@{/remarks/school(filter='Day')}">Today</a>
+                                <a class="dropdown-item" th:href="@{/remarks/school(filter='Month')}">This
+                                    Month</a>
+                                <a class="dropdown-item" th:href="@{/remarks/school(filter='Year')}">This Year</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" th:href="@{/remarks/school(filter='All')}">All
+                                    Entries</a>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-outline-primary mr-2 mb-2" data-bs-toggle="modal"
+                            data-bs-target="#remarksModal">
+                            <i class="bi bi-plus"></i> Add Remarks
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STUDENTS TABLE -->
+            <div class="table-responsive" style="max-height: 720px;">
+                <table class="table table-hover mb-0" id="remarksTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>REFERENCE</th>
+                            <th>STAFF</th>
+                            <th>LEVEL</th>
+                            <th>REMARK</th>
+                            <th>STATUS</th>
+                            <th class="text-end">ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${schoolRemarks}">
+                            <td th:text="${r.reference}">001</td>
+                            <td
+                                th:text="${stf[r.staff]?.firstName + ' ' + stf[r.staff]?.lastName + ' - ' + stf[r.staff]?.staffNumber}">
+                                BRIAN MRAMBA</td>
+                            <td th:text="${r.level}">AE1</td>
+                            <td th:text="${r.remark}">WELL DONE</td>
+                            <td>
+                                <span th:if="${r.active}" class="badge bg-success">
+                                    Active
+                                </span>
+
+                                <span th:unless="${r.active}" class="badge bg-secondary">
+                                    Inactive
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group">
+                                    <!-- EDIT -->
+                                    <a class="text-primary m-1" data-bs-toggle="modal"
+                                        th:data-bs-target="'#editRemark' + ${r.id}" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a class="text-warning m-1" data-bs-toggle="modal"
+                                        th:data-bs-target="'#toggleRemark' + ${r.id}"
+                                        th:title="${r.active ? 'Deactivate' : 'Activate'}">
+                                        <i th:class="${r.active}
+                                            ? 'bi bi-toggle-on'
+                                            : 'bi bi-toggle-off'"></i>
+                                    </a>
+
+                                    <!-- DELETE -->
+                                    <a class="text-danger m-1" data-bs-toggle="modal"
+                                        th:data-bs-target="'#deleteRemark' + ${r.id}" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+
+                                <!-- TOGGLE STAFF -->
+                                <div class="modal fade" th:id="'toggleRemark' + ${r.id}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header border-0">
+                                                <h5 class="modal-title fw-bold">
+                                                    <span th:text="${r.active ? 'Deactivate' : 'Activate'}"></span>
+                                                    Remark
+                                                </h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal">
+                                                </button>
+                                            </div>
+                                            <div class="modal-body text-start">
+                                                Are you sure you want to <span
+                                                    th:text="${r.active ? 'Deactivate ' : 'Activate '}"></span>
+                                                <strong>
+                                                    this remark
+                                                </strong>?
+                                                <br>
+                                                <small class="text-danger">
+                                                    This action can be undone at a fee.
+                                                </small>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-sm btn-secondary"
+                                                    data-bs-dismiss="modal">
+                                                    Cancel
+                                                </button>
+                                                <form th:action="@{/remarks/school/toggle/{id}(id=${r.id})}"
+                                                    method="post">
+                                                    <button type="submit" class="" th:class="${r.active}
+                                            ? 'btn btn-sm btn-danger'
+                                            : 'btn btn-sm btn-success'">
+                                                        <span th:text="${r.active ? 'Deactivate' : 'Activate'}">
+                                                            Toggle <span>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!--END TOGGLE MODAL-->
+
+                                <!-- DELETE MODAL -->
+                                <div class="modal fade" th:id="'deleteRemark' + ${r.id}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header border-0">
+                                                <h5 class="modal-title fw-bold">
+                                                    Delete Remark
+                                                </h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal">
+                                                </button>
+                                            </div>
+                                            <div class="modal-body text-start">
+                                                Are you sure you want to delete
+                                                <strong>
+                                                    this remark
+                                                </strong>?
+                                                <br>
+                                                <small class="text-danger">
+                                                    This action cannot be undone.
+                                                </small>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-sm btn-secondary"
+                                                    data-bs-dismiss="modal">
+                                                    Cancel
+                                                </button>
+                                                <form th:action="@{/remarks/school/delete/{id}(id=${r.id})}"
+                                                    method="post">
+                                                    <button type="submit" class="btn btn-sm btn-danger">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><!--END DELETE MODAL-->
+
+                            </td>
+
+                            <!-- EDIT MODAL -->
+                            <div class="modal fade" th:id="'editRemark' + ${r.id}" tabindex="-1">
+                                <div class="modal-dialog modal-md">
+                                    <form th:action="@{/remarks/school/update/{id}(id=${r.id})}" method="post">
+                                        <div class="modal-content">
+                                            <div class="modal-header border-0">
+                                                <h5 class="modal-title fw-bold">EDIT REMARK</h5>
+                                                <button type="button" class="btn-close"
+                                                    data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <!-- FILE -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">
+                                                        Remark details
+                                                    </label>
+                                                    <textarea name="remark" class="form-control" rows="3"
+                                                        maxlength="200" th:text="${r.remark}"
+                                                        placeholder="Your remarks.">
+                                                    </textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="reset" class="btn btn-warning">Clear</button>
+                                                <button type="submit" class="btn btn-success">Save</button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </tr>
+
+                        <!-- EMPTY -->
+                        <tr th:if="${#lists.isEmpty(schoolRemarks)}">
+                            <td colspan="6" class="text-center py-5">
+                                <h5 class="mt-3">
+                                    No remarks added yet
+                                </h5>
+                                <p class="text-muted">
+                                    Add your first remark to get started.
+                                </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="card-footer bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Records are maintained for security and accountability.
+                    </small>
+                    <span class="badge bg-secondary" th:if="${schoolRemarks != null}"
+                        th:text="${#lists.size(schoolRemarks) + ' Entries'}">0 Entries</span>
+                </div>
+            </div>
+        </div>
+    </main><!-- End #main -->
+
+    <!-- ADD MODAL -->
+    <div class="modal fade" id="remarksModal" tabindex="-1">
+        <div class="modal-dialog modal-md">
+            <form th:action="@{/remarks/school/save}" method="post">
+                <div class="modal-content">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold">ADD REMARKS</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="branch" id="branch" th:value="${author.branch?.id}">
+
+                        <div>
+                            <label class="form-label">Principal/Staff *</label>
+                            <input list="staff" name="staff" class="form-select" placeholder="Type to search staff..."
+                                required>
+
+                            <datalist id="staff">
+                                <option value="">SELECT</option>
+                                <option th:each="s : ${staff}" th:value="${s.reference}"
+                                    th:text="${s.firstName + ' ' + s.otherName + ' ' + s.lastName + ' - ' +  s.reference}">
+                                    JUSTIN
+                                    NGAO</option>
+                            </datalist>
+                        </div>
+                        <div>
+                            <label class="form-label">Level *</label>
+                            <select name="level" class="form-select" required>
+                                <option value="">SELECT</option>
+                                <option value="EE2">Exceeding Expectation - EE2</option>
+                                <option value="EE1">Exceeding Expectation - EE1</option>
+                                <option value="ME2">Meeting Expectation - ME2</option>
+                                <option value="ME1">Meeting Expectation - ME1</option>
+                                <option value="AE2">Approaching Expectation - AE2</option>
+                                <option value="AE1">Approaching Expectation - AE1</option>
+                                <option value="BE2">Bellow Expectation - BE2</option>
+                                <option value="BE1">Bellow Expectation - BE1</option>
+                            </select>
+                        </div>
+
+                        <!-- REMARKS -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Remark details
+                            </label>
+                            <textarea name="remark" class="form-control" rows="3" maxlength="200"
+                                placeholder="Your remarks."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="reset" class="btn btn-warning">Clear</button>
+                        <button type="submit" class="btn btn-success">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====footer===== -->
+    <th:block th:insert="~{partials/_footer}" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const dataTable = new simpleDatatables.DataTable("#remarksTable", {
+                perPage: 10,
+                perPageSelect: false, // hides entries dropdown
+                searchable: false, // removes search box
+                sortable: false, // removes up/down arrows
+
+                labels: {
+                    info: "Showing {start} to {end} of {rows} records" // 1. Keep X to Y entries text
+
+                },
+                layout: {
+                    top: "", // nothing on top
+                    bottom: "{info}{pager}" // 2. Add {info} back to bottom
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>

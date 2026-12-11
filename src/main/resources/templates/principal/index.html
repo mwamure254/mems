@@ -29,29 +29,128 @@
     <section class="section dashboard">
       <!-- Map View -->
       <div class="card">
-        <div class="col-12">
-          <div class="row">
-            <div class="col-6" hidden><label class="form-label">Latitude</label><input type="number" step="any"
-                name="latitude" id="latNew" class="form-control" placeholder="-3.2199"></div>
-            <div class="col-6" hidden><label class="form-label">Longitude</label><input type="number" step="any"
-                name="longitude" id="lngNew" class="form-control" placeholder="40.1167"></div>
-          </div>
-          <div onclick="getLocation('New')" class="align-content-center text-center globe-bg" id="mapNew"
-            style="height: 360px; width: 100%; border-radius: 5px;">
-            <i class="bi bi-crosshair"></i> GPS
-          </div>
+        <div class="row">
+          <div class="col-6" hidden><label class="form-label">Latitude</label><input type="number" step="any"
+              name="latitude" id="latNew" class="form-control" placeholder="-3.2199"></div>
+          <div class="col-6" hidden><label class="form-label">Longitude</label><input type="number" step="any"
+              name="longitude" id="lngNew" class="form-control" placeholder="40.1167"></div>
+        </div>
+        <div onclick="getLocation('New')" class="align-content-center text-center globe-bg" id="mapNew"
+          style="height: 360px; width: 100%; border-radius: 5px;">
+          <i class="bi bi-crosshair"></i> GPS
         </div>
       </div><!-- End Glob -->
+
+      <!-- Reports -->
+      <div class="card">
+        <div class="filter">
+          <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+            <li class="dropdown-header text-start">
+              <h6>Export</h6>
+            </li>
+
+            <li><a class="dropdown-item" href="#">JPG</a></li>
+            <li><a class="dropdown-item" href="#">PNG</a></li>
+            <li><a class="dropdown-item" href="#">EXCEL</a></li>
+          </ul>
+        </div>
+
+        <div class="card-body">
+          <h5 class="card-title">Enrollment <span>| Grade</span></h5>
+
+          <!-- Line Chart -->
+          <div id="reportsChart"></div>
+
+          <script th:inline="javascript">
+            document.addEventListener("DOMContentLoaded", () => {
+
+              const reports = /*[[${ enrollmentReport }]]*/[];
+
+              const categories = reports.map(r => r.gradeName);
+              const boys = reports.map(r => Number(r.maleCount ?? 0));
+              const girls = reports.map(r => Number(r.femaleCount ?? 0));
+              const total = reports.map(r => Number(r.totalCount ?? 0));
+
+              const chart = new ApexCharts(
+                document.querySelector("#reportsChart"),
+                {
+                  series: [
+                    {
+                      type: "bar",
+                      name: "Boys",
+                      data: boys
+                    },
+                    {
+                      type: "bar",
+                      name: "Girls",
+                      data: girls
+                    },
+                    {
+                      type: "bar",
+                      name: "Total",
+                      data: total
+                    }
+                  ],
+                  chart: {
+                    height: 350,
+                    toolbar: {
+                      show: false
+                    }
+                  },
+                  plotOptions: {
+                    bar: {
+                      horizontal: false,
+                      columnWidth: "50%",
+                      borderRadius: 4
+                    }
+                  },
+                  dataLabels: {
+                    enabled: false
+                  },
+                  xaxis: {
+                    categories: categories,
+                    title: {
+                      text: "Enrollment Data"
+                    }
+                  },
+                  yaxis: {
+                    labels: {
+                      formatter: value =>
+                        Number(value).toLocaleString()
+                    }
+                  },
+                  tooltip: {
+                    y: {
+                      formatter: value =>
+                        Number(value).toLocaleString()
+                    }
+                  },
+                  legend: {
+                    position: "top"
+                  },
+                  noData: {
+                    text: "No enrollment data available"
+                  }
+                }
+              );
+
+              chart.render();
+            });
+          </script>
+          <!-- End Line Chart -->
+        </div>
+      </div><!-- End Reports -->
 
       <div class="row">
         <!-- Students Card -->
         <div class="col-lg-3 col-md-6">
-          <div class="card info-card sales-card">
+          <div class="card info-card">
             <div class="card-body">
               <h5 class="card-title">Students <span>| Active</span></h5>
 
               <div class="d-flex align-items-center">
-                <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
+                <div class="card-icon rounded-circle bg-secondary-light d-flex align-items-center justify-content-center">
                   <i class="bi bi-people"></i>
                 </div>
                 <div class="ps-3">
@@ -65,12 +164,12 @@
 
         <!-- Teaching Staff Card -->
         <div class="col-lg-3 col-md-6">
-          <div class="card info-card sales-card">
+          <div class="card info-card">
             <div class="card-body">
               <h5 class="card-title">Staff <span>| Teaching</span></h5>
 
               <div class="d-flex align-items-center">
-                <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
+                <div class="card-icon rounded-circle bg-info-light d-flex align-items-center justify-content-center">
                   <i class="bi bi-people"></i>
                 </div>
                 <div class="ps-3">
@@ -84,13 +183,13 @@
 
         <!-- Support Staff Card -->
         <div class="col-lg-3 col-md-6">
-          <div class="card info-card revenue-card">
+          <div class="card info-card">
 
             <div class="card-body">
               <h5 class="card-title">Staff <span>| Support</span></h5>
 
               <div class="d-flex align-items-center">
-                <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
+                <div class="card-icon rounded-circle bg-primary-light d-flex align-items-center justify-content-center">
                   <i class="bi bi-people"></i>
                 </div>
                 <div class="ps-3">
@@ -105,13 +204,13 @@
         <!-- Transfers Card -->
         <div class="col-lg-3 col-md-6">
 
-          <div class="card info-card customers-card">
+          <div class="card info-card">
 
             <div class="card-body">
               <h5 class="card-title">Transfers <span>| In / Out</span></h5>
 
               <div class="d-flex align-items-center">
-                <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
+                <div class="card-icon rounded-circle bg-warning-light d-flex align-items-center justify-content-center">
                   <i class="bi bi-people"></i>
                 </div>
                 <div class="ps-3">
@@ -123,107 +222,6 @@
           </div>
 
         </div><!-- End Customers Card -->
-
-        <!-- Reports -->
-        <div class="card">
-          <div class="card-body">
-            <div class="filter">
-              <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
-              <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                <li class="dropdown-header text-start">
-                  <h6>Export</h6>
-                </li>
-
-                <li><a class="dropdown-item" href="#">JPG</a></li>
-                <li><a class="dropdown-item" href="#">PNG</a></li>
-                <li><a class="dropdown-item" href="#">EXCEL</a></li>
-              </ul>
-            </div>
-            <h5 class="card-title">Enrollment <span>| Grade</span></h5>
-
-            <!-- Line Chart -->
-            <div id="reportsChart"></div>
-
-            <script th:inline="javascript">
-              document.addEventListener("DOMContentLoaded", () => {
-
-                const reports = /*[[${ enrollmentReport }]]*/[];
-
-                const categories = reports.map(r => r.gradeName);
-                const boys = reports.map(r => Number(r.maleCount ?? 0));
-                const girls = reports.map(r => Number(r.femaleCount ?? 0));
-                const total = reports.map(r => Number(r.totalCount ?? 0));
-
-                const chart = new ApexCharts(
-                  document.querySelector("#reportsChart"),
-                  {
-                    series: [
-                      {
-                        type: "bar",
-                        name: "Boys",
-                        data: boys
-                      },
-                      {
-                        type: "bar",
-                        name: "Girls",
-                        data: girls
-                      },
-                      {
-                        type: "bar",
-                        name: "Total",
-                        data: total
-                      }
-                    ],
-                    chart: {
-                      height: 350,
-                      toolbar: {
-                        show: false
-                      }
-                    },
-                    plotOptions: {
-                      bar: {
-                        horizontal: false,
-                        columnWidth: "50%",
-                        borderRadius: 4
-                      }
-                    },
-                    dataLabels: {
-                      enabled: false
-                    },
-                    xaxis: {
-                      categories: categories,
-                      title: {
-                        text: "Enrollment Data"
-                      }
-                    },
-                    yaxis: {
-                      labels: {
-                        formatter: value =>
-                          Number(value).toLocaleString()
-                      }
-                    },
-                    tooltip: {
-                      y: {
-                        formatter: value =>
-                          Number(value).toLocaleString()
-                      }
-                    },
-                    legend: {
-                      position: "top"
-                    },
-                    noData: {
-                      text: "No enrollment data available"
-                    }
-                  }
-                );
-
-                chart.render();
-              });
-            </script>
-            <!-- End Line Chart -->
-
-          </div>
-        </div><!-- End Reports -->
 
         <!-- Left side columns -->
         <div class="col-lg-8">

@@ -80,7 +80,7 @@ public abstract class CommonObject {
         this.createdAt = LocalDateTime.now();
 
         if (reference == null) {
-            this.reference = ThreadLocalRandom.current().nextLong(100_000L, 900_000L);
+            this.reference = ThreadLocalRandom.current().nextLong(1_000_000_000L, 9_000_000_000L);
         }
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

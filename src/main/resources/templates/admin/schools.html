@@ -118,7 +118,7 @@
                                             justify-content-center me-2">
                                     </div>
 
-                                    <span class="fw-semibold" th:text="${b.name}">
+                                    <span class="fw-semibold" th:text="${b.name + ' ' + b.type}">
                                         Main Branch
                                     </span>
                                 </div>
@@ -289,6 +289,8 @@
 
                                                         <select class="form-control" name="type" required>
                                                             <option value="">SELECT</option>
+                                                            <option value="OFFICE" th:selected="${b.type == 'OFFICE'}">
+                                                                Office</option>
                                                             <option value="NURSERY"
                                                                 th:selected="${b.type == 'NURSERY'}">Nursery
                                                             </option>
@@ -347,7 +349,7 @@
                                                     <!-- IMAGE -->
                                                     <div class="col-md-6">
                                                         <label class="form-label">
-                                                            Agreement file
+                                                            Upload file
                                                         </label>
                                                         <input name="file" type="file" class="form-control">
                                                     </div>
@@ -381,12 +383,12 @@
                                                                 class="bi bi-crosshair"></i> GPS</button></div>
                                                     <div class="col-12">
                                                         <div th:id="'map' + ${b.id}"
-                                                            style="height: 200px; border-radius: 8px;"></div>
+                                                            style="height: 200px; border-radius: 8px;" class="globe-bg"></div>
                                                     </div>
                                                 </div>
                                             </div>
 
-                                            <div class="modal-footer border-0">
+                                            <div class="modal-footer">
                                                 <button type="reset" class="btn btn-sm btn-warning">
                                                     Clear
                                                 </button>
@@ -434,8 +436,7 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
 
-                <form th:action="@{/schools/save}" method="post" enctype="multipart/form-data"
-                    accept="application/pdf">
+                <form th:action="@{/schools/save}" method="post" enctype="multipart/form-data" accept="application/pdf">
 
                     <div class="modal-header border-0">
                         <h5 class="modal-title fw-bold">
@@ -453,10 +454,11 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label">Level</label>
+                                <label class="form-label">Type</label>
 
                                 <select class="form-control" name="type" required>
                                     <option value="">SELECT</option>
+                                    <option value="OFFICE">Office</option>
                                     <option value="NURSERY">Nursery</option>
                                     <option value="PRIMARY">Primary</option>
                                     <option value="JUNIOR">Junior</option>
@@ -493,7 +495,7 @@
                             <!-- IMAGE -->
                             <div class="col-md-6">
                                 <label class="form-label">
-                                    Agreement file
+                                    Upload file
                                 </label>
                                 <input name="file" type="file" class="form-control">
                             </div>
@@ -523,12 +525,12 @@
                                     GPS</button>
                             </div>
                             <div class="col-12">
-                                <div id="mapNew" style="height: 200px; border-radius: 8px;"></div>
+                                <div id="mapNew" style="height: 200px; border-radius: 8px;" class="globe-bg"></div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="modal-footer border-0">
+                    <div class="modal-footer">
                         <button type="reset" class="btn btn-sm btn-outline-warning">
                             Clear
                         </button>

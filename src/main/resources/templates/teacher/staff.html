@@ -131,7 +131,7 @@
                         <tr th:each="s, stat : ${staff}">
                             <td th:text="${stat.count}">#</td>
                             <td th:text="${s.reference}">001</td>
-                            <td th:text="${s.firstName + ' ' + s.lastName + ' - ' + s.staffNumber}">BRIAN MRAMBA</td>
+                            <td th:text="${s.firstName + ' ' + s.otherName + ' ' + s.lastName + ' - ' + s.staffNumber}">BRIAN MRAMBA</td>
                             <td th:text="${s.gender}">Male</td>
                             <td th:text="${s.joinDate}">2023-01-01</td>
                             <td th:text="${s.email}">brian.mramba@example.com</td>

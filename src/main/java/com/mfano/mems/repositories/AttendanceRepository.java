@@ -9,39 +9,29 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.mfano.mems.models.Attendance;
-import com.mfano.mems.models.Book;
 import com.mfano.mems.models.Staff;
 
 public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
-    List<Attendance> findByBranch(Long b);
+        List<Attendance> findByBranch(Long b);
 
-    List<Attendance> findByBranchAndStaff(Long id, Staff byId);
+        List<Attendance> findByBranchAndStaff(Long id, Staff byId);
 
-    Book findByReference(Long attendance);
+        Attendance findByReference(Long attendance);
 
-    Attendance findByStaffAndCreatedAt(Staff byId, LocalDate selectedDate);
+        Attendance findByStaffAndCreatedAt(Staff byId, LocalDate selectedDate);
 
-    @Query("""
-                SELECT DISTINCT a
-                FROM Attendance a
-                WHERE a.branch = :auth
-                  AND a.createdAt >= :start
-                  AND a.createdAt < :end
+        Attendance findByStaffAndDateAndBranch(Staff staff, LocalDate start, Long auth);
 
-            """)
-    Attendance findByStaff(@Param("staff") Staff staff, @Param("start") LocalDateTime start,
-            @Param("end") LocalDateTime end,
-            @Param("auth") Long auth);
+        @Query("""
+                            SELECT DISTINCT a
+                            FROM Attendance a
+                            WHERE a.branch = :auth
+                              AND a.createdAt >= :start
+                              AND a.createdAt < :end
 
-    @Query("""
-                SELECT DISTINCT a
-                FROM Attendance a
-                WHERE a.branch = :auth
-                  AND a.createdAt >= :start
-                  AND a.createdAt < :end
+                        """)
+        List<Attendance> findBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end,
+                        @Param("auth") Long auth);
 
-            """)
-    List<Attendance> findBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end,
-            @Param("auth") Long auth);
 }

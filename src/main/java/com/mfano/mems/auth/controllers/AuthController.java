@@ -47,8 +47,7 @@ public class AuthController {
         String redirect = "";
         if (auth == null) {
             redirect = "redirect:/login";
-        }
-        else {
+        } else {
             // Extract roles
             Set<String> roles = auth.getAuthorities()
                     .stream()
@@ -114,6 +113,24 @@ public class AuthController {
         return "security/login"; // Return login view
     }
 
+    @GetMapping("/help")
+    public String help(@AuthenticationPrincipal CustomUserDetails auth, Model model) {
+        userService.getPrices(auth, model);
+        return "security/help";
+    }
+
+    @GetMapping("/contact")
+    public String contact(@AuthenticationPrincipal CustomUserDetails auth, Model model) {
+        userService.getPrices(auth, model);
+        return "security/contact";
+    }
+
+    @GetMapping("/settings")
+    public String settings(@AuthenticationPrincipal CustomUserDetails auth, Model model) {
+        userService.getPrices(auth, model);
+        return "security/settings";
+    }
+
     @GetMapping("/error/403")
     public String forbidden() {
         return "error/403";
@@ -155,10 +172,15 @@ public class AuthController {
         try {
             String image = "";
             if (file != null && !file.isEmpty()) {
+
+                if (profileService.findByUser(userid).getImage() != null) {
+                    fileUpload.deleteFile("profiles/" + profileService.findByUser(userid).getImage());
+                }
                 image = fileUpload.uploadFile(file, "profiles", red);
             }
             profileService.updateProfileImage(userid, image, red);
         } catch (IOException e) {
+            e.printStackTrace();
             red.addFlashAttribute("error", e.getMessage());
         }
         auditService.record(user.getBranch().getId(), "update_image", "SUCCESS", "user updated their profile image");

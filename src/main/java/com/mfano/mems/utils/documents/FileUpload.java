@@ -36,6 +36,7 @@ public class FileUpload {
         Set<String> ALLOWED_DOCUMENT_TYPES = Set.of(
                 "application/pdf",
                 "application/xls",
+                "application/xlxs",
 
                 // Images
                 "image/jpeg",
@@ -46,11 +47,11 @@ public class FileUpload {
         if (file == null || file.isEmpty()) {
             red.addFlashAttribute("error", "Please select a file.");
         }
-        if (file.getContentType() == null ||
+        else if (file.getContentType() == null ||
                 !ALLOWED_DOCUMENT_TYPES.contains(file.getContentType())) {
             red.addFlashAttribute("error", "Unsupported document type.");
         }
-        if (file.getSize() > MAX_FILE_SIZE) {
+        else if (file.getSize() > MAX_FILE_SIZE) {
             red.addFlashAttribute("error", "File size must not exceed 10 MB.");
         }
 

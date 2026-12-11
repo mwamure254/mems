@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.mfano.mems.auth.models.Grade;
 import com.mfano.mems.auth.services.AuditService;
 import com.mfano.mems.auth.services.GradeService;
 import com.mfano.mems.models.ClassTeacher;
@@ -29,10 +30,6 @@ public class ClassTeacherService {
 
     public ClassTeacher findById(Long id) {
         return classTeacherRepository.findById(id).orElse(null);
-    }
-
-    public boolean existsByGradeAndActive(Long grade) {
-        return classTeacherRepository.existsByGradeAndActive(grade, true);
     }
 
     public ClassTeacher findByGrade(Long branch, Long grade){

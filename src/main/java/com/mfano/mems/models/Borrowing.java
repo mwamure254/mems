@@ -19,6 +19,7 @@ public class Borrowing extends BaseObject {
     private Long book;
     @Column(name = "student_id")
     private Long student;
+    
     @Column(name = "staff_id")
     private Long staff;
     //this.createdAt; // borrowedDate;

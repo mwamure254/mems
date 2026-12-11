@@ -50,9 +50,10 @@ public class AttendanceController {
                 at.setStaff(t);
                 at.setDate(selectedDate);
                 at.setBranch(auth.getBranch().getId());
-                att = attendanceService.save(at);
+                attendanceList.add(attendanceService.save(at));
+            } else {
+                attendanceList.add(att);
             }
-            attendanceList.add(att);
         }
 
         long signedCount = attendanceList.stream().filter(a -> a.getTimeIn() != null).count();

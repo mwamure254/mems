@@ -25,9 +25,11 @@ import com.mfano.mems.dtos.MarkForm;
 import com.mfano.mems.dtos.ReportCardDTO;
 import com.mfano.mems.models.Exam;
 import com.mfano.mems.models.Marks;
+import com.mfano.mems.models.Remarks;
 import com.mfano.mems.models.Student;
 import com.mfano.mems.services.ExamService;
 import com.mfano.mems.services.MarkService;
+import com.mfano.mems.services.RemarkService;
 import com.mfano.mems.services.StudentService;
 
 import jakarta.transaction.Transactional;
@@ -43,6 +45,7 @@ public class MarkController {
     private final SubjectService subjectService;
     private final ExamService examService;
     private final UserService userService;
+    private final RemarkService remarkService;
 
     @GetMapping
     public String marksPage(@RequestParam(required = false) Long exam,
@@ -68,8 +71,8 @@ public class MarkController {
                     .forEach(m -> existingMarks.put(m.getStudent(), m.getScore()));
             exm.put(exam, examService.findById(exam));
             model.addAttribute("exam", exm);
-            model.addAttribute("students", students);
         }
+        model.addAttribute("students", students);
         model.addAttribute("existingMarks", existingMarks);
 
         model.addAttribute("selectedExam", exam);
@@ -91,7 +94,7 @@ public class MarkController {
                     mark.setScore(m.getScore());
                     mark.setLevel(getLevel(m.getScore()));
                     mark.setPoints(getPoints(m.getScore()));
-                    mark.setRemark(getRemark(m.getScore()));
+                    mark.setRemark(getRemark(auth.getBranch().getId(), grade, subject, (double) m.getScore()));
                 } else {
                     mark = new Marks();
                     mark.setExam(exam);
@@ -100,7 +103,7 @@ public class MarkController {
                     mark.setScore(m.getScore());
                     mark.setLevel(getLevel(m.getScore()));
                     mark.setPoints(getPoints(m.getScore()));
-                    mark.setRemark(getRemark(m.getScore()));
+                    mark.setRemark(getRemark(auth.getBranch().getId(), grade, subject, (double) m.getScore()));
                     mark.setStudent(m.getStudent());
                     mark.setBranch(auth.getBranch().getId());
                 }
@@ -151,10 +154,12 @@ public class MarkController {
             model.addAttribute("totalInClass", studentService.countByGrade(auth.getBranch().getId(), grade));
             model.addAttribute("totalScore", marks.stream().mapToInt(Marks::getScore).sum());
             model.addAttribute("totalMarks", marks.size() * 100);
-
+            //
             model.addAttribute("totalPoints", marks.stream().mapToInt(Marks::getPoints).sum());
             model.addAttribute("overPoints", marks.size() * 8);
-
+            model.addAttribute("remarks", getRemark(auth.getBranch().getId(), grade, null,
+                    marks.stream().mapToInt(Marks::getScore).average().orElse(0)));
+            //
             model.addAttribute("averageScore",
                     String.format("%.1f%%", marks.stream().mapToInt(Marks::getScore).average().orElse(0)));
             model.addAttribute("averageLevel",
@@ -224,50 +229,56 @@ public class MarkController {
         return d;
     }
 
-    private String getLevel(int score) {
-        if (score >= 90)
+    private String getLevel(double score) {
+        if (score >= 90.00)
             return "EE2";
-        if (score >= 75)
+        if (score >= 75.00)
             return "EE1";
-        if (score >= 59)
+        if (score >= 59.00)
             return "ME2";
-        if (score >= 40)
+        if (score >= 40.00)
             return "ME1";
-        if (score >= 31)
+        if (score >= 31.00)
             return "AE2";
-        if (score >= 21)
+        if (score >= 21.00)
             return "AE1";
-        if (score >= 11)
+        if (score >= 11.00)
             return "BE2";
         return "BE1";
     }
 
-    private String getRemark(int score) {
-        if (score >= 80)
-            return "Excellent";
-        if (score >= 70)
-            return "Very Good";
-        if (score >= 60)
-            return "Good";
-        if (score >= 50)
-            return "Fair";
-        return "Needs Improvement";
+    private String getRemark(Long branch, Long grade, Long subject, double score) {
+        String remark = "Aim to excel.";
+        Remarks r = null;
+        if (subject == null) {
+            r = remarkService.findActiveForClass(branch, getLevel(score), gradeService.findById(grade));
+            if (r != null) {
+                remark = r.getRemark();
+            }
+        } else {
+            r = remarkService.findActiveForSubject(branch, getLevel(score), gradeService.findById(grade),
+                    subjectService.findById(subject));
+            if (r != null) {
+                remark = r.getRemark();
+            }
+        }
+        return remark;
     }
 
-    private int getPoints(int score) {
-        if (score >= 90)
+    private int getPoints(double score) {
+        if (score >= 90.00)
             return 8;
-        if (score >= 75)
+        if (score >= 75.00)
             return 7;
-        if (score >= 59)
+        if (score >= 59.00)
             return 6;
-        if (score >= 40)
+        if (score >= 40.00)
             return 5;
-        if (score >= 31)
+        if (score >= 31.00)
             return 4;
-        if (score >= 21)
+        if (score >= 21.00)
             return 3;
-        if (score >= 11)
+        if (score >= 11.00)
             return 2;
         return 1;
     }

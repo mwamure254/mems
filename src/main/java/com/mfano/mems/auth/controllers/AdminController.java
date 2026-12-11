@@ -45,8 +45,8 @@ public class AdminController {
 
     // manage /GET/* module
     @GetMapping("/{option}")
-    public String manageAdmin(@AuthenticationPrincipal CustomUserDetails auth, @PathVariable String option, 
-        @RequestParam(required = false) String filter, Model red) {
+    public String manageAdmin(@AuthenticationPrincipal CustomUserDetails auth, @PathVariable String option,
+            @RequestParam(required = false) String filter, Model red) {
         userService.getPrices(auth, red);
 
         String dir = "redirect:/";
@@ -65,8 +65,8 @@ public class AdminController {
 
             case "audits":
                 List<AuditEntry> audits = (filter == null)
-                ? auditService.findAll()
-                : auditService.getAuditFilterAll(filter);
+                        ? auditService.findAll()
+                        : auditService.getAuditFilterAll(filter);
 
                 red.addAttribute("auditEntries", audits);
                 dir = "admin/audits";
@@ -83,30 +83,30 @@ public class AdminController {
 
     // Role /gRADE saving
     @PostMapping("/roles/save")
-    public String saveEntity(@ModelAttribute EntityDto ent, 
+    public String saveEntity(@ModelAttribute EntityDto ent,
             @AuthenticationPrincipal CustomUserDetails auth, RedirectAttributes red) {
-                try {
-                    roleService.save(ent, red, auth.getBranch().getId());
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    red.addAttribute("error", "Operation not successful.");
-                }
-                return "redirect:/admin/roles";
+        try {
+            roleService.save(ent, red, auth.getBranch().getId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            red.addAttribute("error", "Operation not successful.");
+        }
+        return "redirect:/admin/roles";
     }
 
     // Role update
     @PostMapping("/roles/update/{id}")
     public String updateEntity(@AuthenticationPrincipal CustomUserDetails auth,
-            @PathVariable Long id, 
+            @PathVariable Long id,
             @ModelAttribute EntityDto role,
             RedirectAttributes redirectAttributes) {
-                try {
-                    roleService.update(id, role, redirectAttributes, auth.getBranch().getId());
+        try {
+            roleService.update(id, role, redirectAttributes, auth.getBranch().getId());
 
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    redirectAttributes.addAttribute("error", "Operation not successful.");
-                }
+        } catch (Exception e) {
+            e.printStackTrace();
+            redirectAttributes.addAttribute("error", "Operation not successful.");
+        }
         return "redirect:/admin/roles";
     }
 
@@ -263,6 +263,9 @@ public class AdminController {
         try {
             String image = "";
             if (file != null && !file.isEmpty()) {
+                if (profileService.findByUser(user).getImage() != null) {
+                    fileUpload.deleteFile("profiles/" + profileService.findByUser(user).getImage());
+                }
                 image = fileUpload.uploadFile(file, "profiles", red);
             }
             profileService.updateProfileImage(user, image, red);

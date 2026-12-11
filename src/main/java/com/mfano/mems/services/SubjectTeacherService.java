@@ -36,10 +36,6 @@ public class SubjectTeacherService {
         return subjectTeacherRepository.findById(id).orElse(null);
     }
 
-    public boolean existsByGradeAndTeacherAndSubject(Long grade, Long teacher) {
-        return subjectTeacherRepository.existsByGradeAndTeacherAndActive(grade, teacher, true);
-    }
-
     public SubjectTeacher findByGradeAndTeacher(Long branch, Grade grade, Staff teacher, Subject subject) {
         return subjectTeacherRepository.findByBranchAndGradeAndTeacherAndSubjectAndActive(branch, grade, teacher, subject, true);
     }

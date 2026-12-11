@@ -46,6 +46,10 @@ public class StaffService {
         return staffRepository.findById(id).orElse(null);
     }
 
+    public Staff findByReference(Long key) {
+        return staffRepository.findByReference(key);
+    }
+
     public Staff findByStaffNumber(String key) {
         return staffRepository.findByStaffNumber(key);
     }

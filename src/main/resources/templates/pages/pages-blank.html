@@ -15,7 +15,9 @@
 
   <!-- Google Fonts -->
   <link href="https://fonts.gstatic.com" rel="preconnect">
-  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
+    rel="stylesheet">
 
   <!-- Vendor CSS Files -->
   <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
@@ -523,6 +525,16 @@
       <div class="row">
         <div class="col-lg-6">
 
+          <div class="p-4 align-items-center text-center" th:unless="${author.branch?.name == 'HQ'}">
+            <div class="bg-warning rounded-circle">
+              <i class="bx bxs-graduation text-dark" style="font-size:36px;"></i>
+            </div>
+            <div class="justify-content-center">
+              <h6 class="mb-0 fw-bold" th:text="${author.branch?.name}">SHAKADULO</h6>
+              <small> <span th:text="${author.branch?.type ?: 'COMPREHENSIVE'}"></span> SCHOOL</small>
+            </div>
+          </div>
+
           <div class="card">
             <div class="card-body">
               <h5 class="card-title">Example Card</h5>
@@ -561,7 +573,8 @@
     </div>
   </footer><!-- End Footer -->
 
-  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
+      class="bi bi-arrow-up-short"></i></a>
 
   <!-- Vendor JS Files -->
   <script src="assets/vendor/apexcharts/apexcharts.min.js"></script>

@@ -92,7 +92,7 @@
                                 <i class="bi bi-filter bi-sm m-1"></i>Filter
                             </button>
                             <div class="dropdown-menu dropdown-menu-right shadow">
-                                <h6 class="dropdown-header">Filter By Grade</h6>
+                                <h6 class="dropdown-header">Filter By Time</h6>
                                 <a class="dropdown-item" th:href="@{/staff(filter='Day')}">Today</a>
                                 <a class="dropdown-item" th:href="@{/staff(filter='Month')}">This
                                     Month</a>
@@ -131,7 +131,7 @@
                         <tr th:each="s, stat : ${staff}">
                             <td th:text="${stat.count}">#</td>
                             <td th:text="${s.reference}">001</td>
-                            <td th:text="${s.firstName + ' ' + s.lastName + ' - ' + s.staffNumber}">BRIAN MRAMBA</td>
+                            <td th:text="${s.firstName + ' ' + s.otherName + ' ' + s.lastName + ' - ' + s.staffNumber}">BRIAN MRAMBA</td>
                             <td th:text="${s.gender}">Male</td>
                             <td th:text="${s.joinDate}">2023-01-01</td>
                             <td th:text="${s.email}">brian.mramba@example.com</td>
@@ -397,8 +397,8 @@
                         <i class="bi bi-info-circle me-1"></i>
                         Records are maintained for security and accountability.
                     </small>
-                    <span class="badge bg-secondary" th:if="${students != null}"
-                        th:text="${#lists.size(students) + ' Entries'}">0 Entries</span>
+                    <span class="badge bg-secondary" th:if="${staff != null}"
+                        th:text="${#lists.size(staff) + ' Entries'}">0 Entries</span>
                 </div>
             </div>
         </div>

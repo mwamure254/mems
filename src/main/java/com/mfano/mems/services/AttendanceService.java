@@ -10,7 +10,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.mfano.mems.auth.services.AuditService;
 import com.mfano.mems.models.Attendance;
-import com.mfano.mems.models.Book;
 import com.mfano.mems.repositories.AttendanceRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -53,8 +52,8 @@ public class AttendanceService {
     }
 
     public void timeIn(Long entity, Long branch, RedirectAttributes red, LocalDate date) {
-        Attendance existing = findById(entity);
-        if (existing != null && existing.getDate() == date) {
+        Attendance existing = findByStaffAndDate(entity, date, branch);
+        if (existing != null) {
             existing.setTimeIn(LocalTime.now());
             existing.setActive(true);
             attendanceRepository.save(existing);
@@ -62,13 +61,13 @@ public class AttendanceService {
                     "Staff attendance in: " + existing.getStaff().getStaffNumber());
             red.addFlashAttribute("message", "Staff signed in successfully!");
         } else {
-            red.addFlashAttribute("error", "Invalid attendance object.");
+            red.addFlashAttribute("error", "Record not found.");
         }
     }
 
     public void timeOut(Long id, Long branch, RedirectAttributes redirectAttributes, LocalDate date) {
-        Attendance existing = findById(id);
-        if (existing != null && existing.getDate() == date) {
+        Attendance existing = findByStaffAndDate(id, date, branch);
+        if (existing != null) {
             existing.setTimeOut(LocalTime.now());
             existing.setActive(false);
             attendanceRepository.save(existing);
@@ -81,21 +80,16 @@ public class AttendanceService {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "Staff not found.");
+                    "Record not found.");
         }
     }
 
-    public Book findByReference(Long attendance) {
+    public Attendance findByReference(Long attendance) {
         return attendanceRepository.findByReference(attendance);
     }
 
     public Attendance findByStaffAndDate(Long id, LocalDate selectedDate, Long branch) {
-        LocalDateTime start;
-        LocalDateTime end;
-
-        start = selectedDate.atStartOfDay();
-        end = selectedDate.plusDays(1).atStartOfDay();
-        return attendanceRepository.findByStaff(staffService.findById(id), start, end, branch);
+        return attendanceRepository.findByStaffAndDateAndBranch(staffService.findById(id), selectedDate, branch);
     }
 
     public List<Attendance> countStaffAndDate(LocalDate selectedDate, Long branch) {

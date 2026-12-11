@@ -20,9 +20,7 @@ import com.mfano.mems.auth.services.GradeService;
 import com.mfano.mems.auth.services.TermService;
 import com.mfano.mems.auth.services.UserService;
 import com.mfano.mems.config.CustomUserDetails;
-import com.mfano.mems.models.Disciplinary;
 import com.mfano.mems.models.Fees;
-import com.mfano.mems.repositories.FeesRepository;
 import com.mfano.mems.services.FeeService;
 import com.mfano.mems.utils.documents.FileUpload;
 

@@ -2,7 +2,6 @@ package com.mfano.mems.services;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -30,8 +29,12 @@ public class StudentService {
     public List<Student> findByBranch(Long id) {
         return studentRepository.findByBranch(id);
     }
+    
+    public Student findByReference(Long student) {
+        return studentRepository.findByReference(student);
+    }
 
-    public int countByBranchAndActive(Long br){
+    public int countByBranchAndActive(Long br) {
         return studentRepository.countByBranchAndActive(br, true);
     }
 
@@ -51,9 +54,9 @@ public class StudentService {
         return studentRepository.findByGrade(id);
     }
 
-    public List<Student> findByGradeActive(Long id) {
-        return studentRepository.findByGrade(id).stream()
-                .filter(entry -> entry.isActive() == true)
+    public List<Student> findByGradeActive(Long id, Long grade) {
+        return studentRepository.findByBranch(id).stream()
+                .filter(entry -> entry.getGrade() == grade && entry.isActive() == true)
                 .toList();
     }
 
@@ -81,7 +84,7 @@ public class StudentService {
         if (entity != null) {
             if ("active".equalsIgnoreCase(entity.getStatus())) {
                 entity.setActive(true);
-            } 
+            }
             studentRepository.save(entity);
             auditService.record(auth, "CREATE_STUDENT", "SUCCESS", "Created student");
             red.addFlashAttribute("message", "Student saved successfully.");
@@ -133,13 +136,42 @@ public class StudentService {
             existing.setStatus(entity.getStatus());
             if ("active".equalsIgnoreCase(entity.getStatus())) {
                 entity.setActive(true);
-            } 
+            }
 
             studentRepository.save(existing);
             auditService.record(branch, "UPDATE_STUDENT", "SUCCESS", "Updated student");
             redirectAttributes.addFlashAttribute("message", "Student updated successfully.");
         } else {
             redirectAttributes.addFlashAttribute("error", "No student found to update .");
+        }
+    }
+
+    public void moveAll(Long id, Long entity, RedirectAttributes red, Long auth) {
+        List<Student> existing = studentRepository.findByBranchAndActive(auth, true).stream()
+                .filter(entry -> entry.getGrade() == id).toList();
+        if (existing == null) {
+            red.addFlashAttribute("error", "No students found to move, the grade selected has no learners.");
+        } else {
+            for (Student student : existing) {
+                student.setGrade(entity);
+                studentRepository.save(student);
+                auditService.record(auth, "MOVE_STUDENT", "SUCCESS",
+                        "Moved student " + student.getAdmissionNumber() + " to grade id: " + entity);
+            }
+            red.addFlashAttribute("message", "Students moved successfully.");
+        }
+
+    }
+
+    public void move(Long id, Long entity, RedirectAttributes red, Long auth) {
+        Student existing = findById(id);
+        if (existing != null) {
+            existing.setGrade(entity);
+            studentRepository.save(existing);
+            auditService.record(auth, "MOVE_STUDENT", "SUCCESS", "Moved student to grade id: " + entity);
+            red.addFlashAttribute("message", "Student moved successfully.");
+        } else {
+            red.addFlashAttribute("error", "No student found to move .");
         }
     }
 
@@ -156,10 +188,6 @@ public class StudentService {
 
     public void transfer(Long branch, Long student, RedirectAttributes red) {
 
-    }
-
-    public Student findByReference(Long student) {
-        return studentRepository.findByReference(student);
     }
 
     public List<Student> getRecent(Long auth) {
