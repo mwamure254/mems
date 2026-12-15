@@ -71,7 +71,7 @@
         <li><a th:href="@{/students}"><i class="bi bi-key"></i>Learners</a></li>
         <li sec:authorize="hasRole('PRINCIPAL')"><a th:href="@{/principal/admission}"><i
               class="bi bi-key"></i>Admission</a></li>
-        <li><a th:href="@{/transfers}"><i class="bi bi-key"></i>Transfers</a></li>
+        <li sec:authorize="hasRole('PRINCIPAL')"><a th:href="@{/transfers}"><i class="bi bi-key"></i>Transfers</a></li>
         <li><a th:href="@{/disciplinary}"><i class="bi bi-key"></i>Disciplinary</a></li>
         <li><a th:href="@{/marks/report-cards}"><i class="bi bi-key"></i>Report Cards</a></li>
       </ul>
@@ -87,8 +87,9 @@
       </a>
       <ul id="feesMenu" class="nav-content collapse" data-bs-parent="#sidebar-nav">
         <li><a th:href="@{/fees}"><i class="bi bi-key"></i>Student Fees</a></li>
-        <li><a th:href="@{/balances}"><i class="bi bi-key"></i>Fee Balances</a></li>
+        <li><a th:href="@{/payments/balances}"><i class="bi bi-key"></i>Fee Balances</a></li>
         <li><a th:href="@{/payments}"><i class="bi bi-key"></i>Fee Payments</a></li>
+        <li><a th:href="@{/payments/statement}"><i class="bi bi-key"></i>Fee Statement</a></li>
       </ul>
     </li>
 

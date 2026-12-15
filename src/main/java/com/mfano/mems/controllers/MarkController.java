@@ -231,20 +231,20 @@ public class MarkController {
 
     private String getLevel(double score) {
         if (score >= 90.00)
-            return "EE2";
-        if (score >= 75.00)
             return "EE1";
+        if (score >= 75.00)
+            return "EE2";
         if (score >= 59.00)
-            return "ME2";
-        if (score >= 40.00)
             return "ME1";
+        if (score >= 40.00)
+            return "ME2";
         if (score >= 31.00)
-            return "AE2";
-        if (score >= 21.00)
             return "AE1";
+        if (score >= 21.00)
+            return "AE2";
         if (score >= 11.00)
-            return "BE2";
-        return "BE1";
+            return "BE1";
+        return "BE2";
     }
 
     private String getRemark(Long branch, Long grade, Long subject, double score) {

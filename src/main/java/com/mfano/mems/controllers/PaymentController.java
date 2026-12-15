@@ -1,6 +1,9 @@
 package com.mfano.mems.controllers;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -37,7 +40,8 @@ public class PaymentController {
     private final TermService termService;
 
     @GetMapping
-    public String payments(@AuthenticationPrincipal CustomUserDetails auth, Model model) {
+    public String payments(@AuthenticationPrincipal CustomUserDetails auth, Model model,
+            @RequestParam(required = false) String filter) {
         userService.getPrices(auth, model);
         Map<Long, Student> student = new HashMap<>();
 
@@ -45,12 +49,71 @@ public class PaymentController {
             student.put(pt.getStudent(), studentService.findByReference(pt.getStudent()));
         }
 
-        model.addAttribute("payments", paymentService.findByBranch(auth.getBranch().getId()));
+        List<Payment> payments = (filter == null)
+                ? paymentService.getPaymentFilter(auth.getBranch().getId(), "year")
+                : paymentService.getPaymentFilter(auth.getBranch().getId(), filter);
+
+        model.addAttribute("filter", filter);
+        model.addAttribute("payments", payments);
         model.addAttribute("terms", termService.findAll());
         model.addAttribute("grades", gradeService.findAll());
         model.addAttribute("students", studentService.findByBranch(auth.getBranch().getId()));
         model.addAttribute("student", student);
         return "bursar/payments";
+    }
+
+    @GetMapping("/statement")
+    public String statement(@AuthenticationPrincipal CustomUserDetails auth, Model model,
+            @RequestParam(required = false) Long filter) {
+        userService.getPrices(auth, model);
+        List<Payment> payments = new ArrayList<>();
+
+        if (filter != null) {
+            model.addAttribute("student", studentService.findByReference(filter));
+            payments = paymentService.findByStudent(auth.getBranch().getId(), filter);
+            model.addAttribute("totalInvoice", paymentService.getStudentInvoices(filter));
+            model.addAttribute("totalPaid", paymentService.getStudentPayments(filter));
+            model.addAttribute("balance", paymentService.getStudentInvoices(filter)
+                    .subtract(paymentService.getStudentPayments(filter)));
+        }
+
+        model.addAttribute("statement", filter);
+        model.addAttribute("payments", payments);
+        model.addAttribute("terms", termService.findAll());
+        model.addAttribute("grades", gradeService.findAll());
+        model.addAttribute("students", studentService.findByBranch(auth.getBranch().getId()));
+        return "bursar/statements";
+    }
+
+    @GetMapping("/balances")
+    public String balances(@AuthenticationPrincipal CustomUserDetails auth, Model model,
+            @RequestParam(required = false) Long filter) {
+        userService.getPrices(auth, model);
+        List<Student> students = (filter == null) ? studentService.findByBranch(auth.getBranch().getId())
+                : studentService.findByBranchAndGrade(auth.getBranch().getId(), filter);
+        Map<Long, BigDecimal> invoices = new HashMap<>();
+        Map<Long, BigDecimal> payments = new HashMap<>();
+        Map<Long, BigDecimal> balances = new HashMap<>();
+
+        for (Student s : students) {
+            invoices.put(s.getReference(), paymentService.getStudentInvoices(s.getReference()));
+            payments.put(s.getReference(), paymentService.getStudentPayments(s.getReference()));
+            balances.put(s.getReference(), paymentService.getStudentInvoices(s.getReference())
+                    .subtract(paymentService.getStudentPayments(s.getReference())));
+        }
+        model.addAttribute("totalInvoice", paymentService.getBranchInvoices(auth.getBranch().getId()));
+        model.addAttribute("totalPaid", paymentService.getBranchPayments(auth.getBranch().getId()));
+        model.addAttribute("totalBalance", paymentService.getBranchInvoices(auth.getBranch().getId())
+                .subtract(paymentService.getBranchPayments(auth.getBranch().getId())));
+
+        model.addAttribute("invoices", invoices);
+        model.addAttribute("payments", payments);
+        model.addAttribute("balances", balances);
+        model.addAttribute("terms", termService.findAll());
+        model.addAttribute("grades", gradeService.findAll());
+        model.addAttribute("filter", filter);
+        model.addAttribute("students", students);
+        return "bursar/balances";
     }
 
     @PostMapping("/bill-single")

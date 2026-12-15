@@ -1,17 +1,11 @@
 package com.mfano.mems.models;
 
 import java.time.LocalDate;
-import java.util.HashSet;
-import java.util.Set;
 
 import com.mfano.mems.auth.models.BaseObject;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -31,6 +25,9 @@ public class Student extends BaseObject {
 
     @Column(name = "grade_id")
     private Long grade; // Grade
+    @Column(name = "admission_grade_id")
+    private Long admissionGrade; // Grade
+    
     private String stream; // RED, BLUE
     private String parentName;
     private String parentPhone;

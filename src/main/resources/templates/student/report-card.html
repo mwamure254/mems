@@ -168,7 +168,7 @@
                             <td>TOTAL</td>
                             <td class="text-center" th:text="${totalScore + ' / ' + totalMarks}">410 / 500</td>
                             <td class="text-center" th:text="${totalPoints + ' / ' + overPoints}">48 / 48</td>
-                            <td colspan="3" class="text-center">
+                            <td colspan="2" class="text-center">
                                 AVERAGE [ <span th:text="${'SCORE : ' + averageScore + ', POINTS : ' + #numbers.formatDecimal(
     averagePoints, 1, 'COMMA', 2, 'POINT') + ', LEVEL : ' + averageLevel}">72.8%</span> ]</td>
                         </tr>

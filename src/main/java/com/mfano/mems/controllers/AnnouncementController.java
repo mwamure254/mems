@@ -38,14 +38,18 @@ public class AnnouncementController {
 
     @GetMapping
     public String announcements(@AuthenticationPrincipal CustomUserDetails auth, Model model) {
+        userService.getPrices(auth, model);
         User user = userService.findByEmail(auth.getUsername());
         Role admin = roleService.findByName("ADMIN");
+        Role principal = roleService.findByName("PRINCIPAL");
 
         List<Announcement> notices;
         Map<Long, Role> audience = new HashMap<>();
 
         if (user.getRoles().contains(admin)) {
             notices = announcementService.getAll(user.getBranch().getId());
+        } else if(user.getRoles().contains(principal)){
+            notices = announcementService.findByBranch(user.getBranch().getId());
         } else {
             notices = announcementService.findByAudience(user.getBranch().getId(), user.getId());
         }
@@ -53,7 +57,6 @@ public class AnnouncementController {
             audience.put(ann.getAudience(), roleService.findById(ann.getAudience()));
         }
 
-        userService.getPrices(auth, model);
         model.addAttribute("announcements", notices);
         model.addAttribute("audience", audience);
         model.addAttribute("roles", roleService.findAll());

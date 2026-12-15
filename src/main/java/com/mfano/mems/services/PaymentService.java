@@ -1,5 +1,8 @@
 package com.mfano.mems.services;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -9,7 +12,6 @@ import com.mfano.mems.auth.models.Term;
 import com.mfano.mems.auth.services.AuditService;
 import com.mfano.mems.auth.services.GradeService;
 import com.mfano.mems.dtos.PaymentDto;
-import com.mfano.mems.models.Fees;
 import com.mfano.mems.models.Payment;
 import com.mfano.mems.models.Student;
 import com.mfano.mems.repositories.PaymentsRepository;
@@ -24,8 +26,28 @@ public class PaymentService {
     private final GradeService gradeservice;
     private final AuditService auditService;
 
+    public BigDecimal getStudentInvoices(Long s) {
+        return paymentRepository.sumStudentInvoice(s);
+    }
+
+    public BigDecimal getStudentPayments(Long s) {
+        return paymentRepository.sumStudentPaid(s);
+    }
+
+     public BigDecimal getBranchInvoices(Long b) {
+        return paymentRepository.sumBranchInvoice(b);
+    }
+
+    public BigDecimal getBranchPayments(Long b) {
+        return paymentRepository.sumBranchPaid(b);
+    }
+
     public List<Payment> findAll() {
         return paymentRepository.findAll();
+    }
+
+    public Payment findByReference(Long branch, Long ref){
+        return paymentRepository.findByBranchAndReference(branch, ref);
     }
 
     public List<Payment> findByBranch(Long branch) {
@@ -36,8 +58,8 @@ public class PaymentService {
         return paymentRepository.findById(id).orElse(null);
     }
 
-    public List<Payment> findByStudent(Long student) {
-        return paymentRepository.findByStudent(student);
+    public List<Payment> findByStudent(Long branch, Long student) {
+        return paymentRepository.findByBranchAndStudent(branch, student);
     }
 
     public List<Payment> findByBranchAndTerm(Long branch, Term term) {
@@ -132,7 +154,8 @@ public class PaymentService {
             paymentRepository.save(existing);
 
             if (existing.isActive() == true) {
-                auditService.record(branch, "RESOLVE_PAYMENT", "SUCCESS", "resolved payment " + existing.getReference());
+                auditService.record(branch, "RESOLVE_PAYMENT", "SUCCESS",
+                        "resolved payment " + existing.getReference());
                 red.addFlashAttribute(
                         "message",
                         "Payment record resolved successfully.");
@@ -166,5 +189,39 @@ public class PaymentService {
                     "payment record not found.");
         }
         paymentRepository.deleteById(id);
+    }
+
+    public List<Payment> getPaymentFilter(Long branch, String filter) {
+        LocalDate today = LocalDate.now();
+        LocalDateTime start;
+        LocalDateTime end;
+
+        // use equalsIgnoreCase so "day", "Day", "DAY" all work
+        if ("day".equalsIgnoreCase(filter)) {
+            start = today.atStartOfDay();
+            end = today.plusDays(1).atStartOfDay();
+            return paymentRepository.findBetween(start, end, branch);
+        } else if ("month".equalsIgnoreCase(filter)) {
+            LocalDate firstOfMonth = today.withDayOfMonth(1);
+            start = firstOfMonth.atStartOfDay();
+            end = firstOfMonth.plusMonths(1).atStartOfDay();
+            return paymentRepository.findBetween(start, end, branch);
+        } else if ("year".equalsIgnoreCase(filter)) {
+            LocalDate firstOfYear = today.withDayOfYear(1);
+            start = firstOfYear.atStartOfDay();
+            end = firstOfYear.plusYears(1).atStartOfDay();
+            return paymentRepository.findBetween(start, end, branch);
+        } else if ("dispute".equalsIgnoreCase(filter)) {
+            return paymentRepository.findByActiveOrderByCreatedAtDesc(false);
+        } else if ("resolve".equalsIgnoreCase(filter)) {
+            return paymentRepository.findByActiveOrderByCreatedAtDesc(true);
+        } else if ("debit".equalsIgnoreCase(filter)) {
+            return paymentRepository.findByTypeOrderByCreatedAtDesc("DEBIT");
+        } else if ("credit".equalsIgnoreCase(filter)) {
+            return paymentRepository.findByTypeOrderByCreatedAtDesc("CREDIT");
+        } else {
+            return paymentRepository.findByBranchOrderByCreatedAtDesc(branch); // fallback to all
+        }
+
     }
 }

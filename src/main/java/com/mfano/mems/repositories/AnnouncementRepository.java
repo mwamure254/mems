@@ -15,4 +15,6 @@ public interface AnnouncementRepository extends JpaRepository<Announcement, Long
 
     @Query(value = "SELECT * FROM announcements WHERE branch_id = ?1 AND role_id IN (SELECT role_id FROM user_roles WHERE user_id = ?2)", nativeQuery = true)
     List<Announcement> getAnnouncements(Long branch, Long user);
+
+    List<Announcement> findTop5ByBranchOrderByCreatedAtDesc(Long branch);
 }

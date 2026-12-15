@@ -51,7 +51,6 @@
             </nav>
         </div><!-- End Page Title -->
 
-        <!-- MARKS -->
         <!-- FILTERS -->
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body mt-4">
@@ -79,13 +78,33 @@
                         </select>
                     </div>
                 </form>
-                <small class="text-muted d-block mt-2 text-center">Choose an exam, grade and subject to enter marks. Create
+                <small class="text-muted d-block mt-2 text-center">Choose an exam, grade and subject to enter marks.
+                    Create
                     exams and subjects first if the lists are empty</small>
             </div>
         </div>
 
         <!-- MARKS ENTRY TABLE -->
         <div th:if="${students != null and !#lists.isEmpty(students)}" class="card border-0 shadow-sm">
+
+            <!-- Card Header -->
+            <div class="card-header py-2">
+                <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between">
+
+                    <!-- SEARCH -->
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="text" id="studentSearch" class="form-control"
+                                onkeyup="searchTable('studentSearch', 'studentTable')" placeholder="Search student...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="card-body p-0">
                 <form th:action="@{/marks/save}" method="post">
                     <input type="hidden" name="exam" th:value="${selectedExam}">
@@ -93,11 +112,11 @@
                     <input type="hidden" name="subject" th:value="${selectedSubject}">
 
                     <div class="table-responsive">
-                        <table class="table table-hover mb-0">
+                        <table class="table table-striped table-hover mb-0" id="studentTable">
                             <thead class="table-light">
                                 <tr>
                                     <th>#</th>
-                                    <th>ADM NO</th>
+                                    <th>ADM</th>
                                     <th>STUDENT NAME</th>
                                     <th>SCORE /100</th>
                                     <th>LEVEL</th>
@@ -128,10 +147,10 @@
                     </div>
 
                     <div class="p-3 text-end">
-                        <button type="reset" class="btn btn-sm btn-outline-warning">
+                        <button type="reset" class="btn btn-outline-warning">
                             Clear Marks
                         </button>
-                        <button type="submit" class="btn btn-sm btn-outline-success">
+                        <button type="submit" class="btn btn-outline-success">
                             Save Marks
                         </button>
                     </div>
@@ -154,20 +173,38 @@
 
                 let level = '', points = '', remark = '';
 
-                if (score >= 90) { level = 'EE2'; points = 8; remark = 'Exceeding'; }
-                else if (score >= 75) { level = 'EE1'; points = 7; remark = 'Exceeding'; }
-                else if (score >= 59) { level = 'ME2'; points = 6; remark = 'Meeting'; }
-                else if (score >= 40) { level = 'ME1'; points = 5; remark = 'Meeting'; }
-                else if (score >= 31) { level = 'AE2'; points = 4; remark = 'Approaching'; }
-                else if (score >= 21) { level = 'AE1'; points = 3; remark = 'Approaching'; }
-                else if (score >= 11) { level = 'BE2'; points = 2; remark = 'Below'; }
-                else { level = 'BE1'; points = 1; remark = 'Below'; }
+                if (score >= 90) { level = 'EE1'; points = 8; remark = 'Exceeding'; }
+                else if (score >= 75) { level = 'EE2'; points = 7; remark = 'Exceeding'; }
+                else if (score >= 59) { level = 'ME1'; points = 6; remark = 'Meeting'; }
+                else if (score >= 40) { level = 'ME2'; points = 5; remark = 'Meeting'; }
+                else if (score >= 31) { level = 'AE1'; points = 4; remark = 'Approaching'; }
+                else if (score >= 21) { level = 'AE2'; points = 3; remark = 'Approaching'; }
+                else if (score >= 11) { level = 'BE1'; points = 2; remark = 'Bellow'; }
+                else { level = 'BE2'; points = 1; remark = 'Bellow'; }
 
                 document.getElementById('level-' + id).textContent = level;
                 document.getElementById('points-' + id).textContent = points;
                 document.getElementById('remark-' + id).textContent = remark;
             });
             input.dispatchEvent(new Event('input')); // trigger on load
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const dataTable = new simpleDatatables.DataTable("#studentTable", {
+                perPage: 15,
+                perPageSelect: false, // hides entries dropdown
+                searchable: false, // removes search box
+                sortable: false, // removes up/down arrows
+
+                labels: {
+                    info: "Showing {start} to {end} of {rows} learners" // 1. Keep X to Y entries text
+
+                },
+                layout: {
+                    top: "", // nothing on top
+                    bottom: "{info}{pager}" // 2. Add {info} back to bottom
+                }
+            });
         });
     </script>
 </body>

@@ -52,6 +52,10 @@ public class AnnouncementService {
         return announcementRepository.findAllByBranch(branch);
     }// admin of branch
 
+    public List<Announcement> findByBranch(Long branch) {
+        return announcementRepository.findTop5ByBranchOrderByCreatedAtDesc(branch);
+    }
+
     public List<Announcement> findByAudience(Long branch, Long id) {
         return announcementRepository.getAnnouncements(branch, id);
     }

@@ -46,8 +46,8 @@ public class DisciplinaryController {
         }
 
         model.addAttribute("disciplinary", disciplinaries);
-        model.addAttribute("students", studentService.findByBranch(auth.getBranch().getId()));
         model.addAttribute("student", student);
+        model.addAttribute("students", studentService.findByBranch(auth.getBranch().getId()));
         return "student/disciplinary";
     }
 

@@ -82,6 +82,7 @@ public class StudentService {
 
     public void save(Long auth, Student entity, RedirectAttributes red) {
         if (entity != null) {
+            entity.setAdmissionGrade(entity.getGrade());
             if ("active".equalsIgnoreCase(entity.getStatus())) {
                 entity.setActive(true);
             }

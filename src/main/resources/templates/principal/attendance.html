@@ -68,7 +68,7 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-striped table-hover mb-0" id="attendanceTable">
                     <thead class="table-light">
                         <tr>
                             <th>#</th>
@@ -88,8 +88,9 @@
                             <td th:text="${a.timeOut != null ? #temporals.format(a.timeOut, 'HH:mm') : '-'}">10:37</td>
                             <td class="text-end">
                                 <!-- TIME IN BUTTON -->
-                                <form th:if="${a.timeIn == null}" th:action="@{/attendance/time-in/{id}(id=${a.staff?.id})}" method="post"
-                                    class="d-inline"> 
+                                <form th:if="${a.timeIn == null}"
+                                    th:action="@{/attendance/time-in/{id}(id=${a.staff?.id})}" method="post"
+                                    class="d-inline">
                                     <input type="hidden" name="date" th:value="${a.date}">
                                     <button type="submit" class="btn btn-sm text-white"
                                         style="background:#00a67e; border-radius:8px;">
@@ -99,7 +100,8 @@
 
                                 <!-- TIME OUT BUTTON -->
                                 <form th:if="${a.timeIn != null && a.timeOut == null}"
-                                    th:action="@{/attendance/time-out/{id}(id=${a.staff?.id})}" method="post" class="d-inline">
+                                    th:action="@{/attendance/time-out/{id}(id=${a.staff?.id})}" method="post"
+                                    class="d-inline">
                                     <input type="hidden" name="date" th:value="${a.date}">
                                     <button type="submit" class="btn btn-sm btn-outline-secondary"
                                         style="border-radius:8px;">
@@ -133,6 +135,25 @@
     <!-- =====footer===== -->
     <th:block th:insert="~{partials/_footer}" />
 
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const dataTable = new simpleDatatables.DataTable("#attendanceTable", {
+                perPage: 20,
+                perPageSelect: false, // hides entries dropdown
+                searchable: false, // removes search box
+                sortable: false, // removes up/down arrows
+
+                labels: {
+                    info: "Showing {start} to {end} of {rows} staff" // 1. Keep X to Y entries text
+
+                },
+                layout: {
+                    top: "", // nothing on top
+                    bottom: "{info}{pager}" // 2. Add {info} back to bottom
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>
