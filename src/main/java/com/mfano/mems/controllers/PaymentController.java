@@ -117,7 +117,7 @@ public class PaymentController {
     }
 
     @PostMapping("/bill-single")
-    public String billsingle(@ModelAttribute PaymentDto entity, @AuthenticationPrincipal CustomUserDetails auth,
+    public String billSingle(@ModelAttribute PaymentDto entity, @AuthenticationPrincipal CustomUserDetails auth,
             RedirectAttributes red) {
         if (entity == null) {
             red.addFlashAttribute("error", "Invalid payment entity");
@@ -174,5 +174,21 @@ public class PaymentController {
         }
 
         return "redirect:/payments";
+    }
+
+    @PostMapping("/make-payment")
+    public String makePayment(@ModelAttribute PaymentDto entity, @AuthenticationPrincipal CustomUserDetails auth,
+            RedirectAttributes red, Model model) {
+        userService.getPrices(auth, model);
+
+        if (entity == null) {
+            red.addFlashAttribute("error", "Invalid payment entity");
+            return "redirect:/payments";
+        } else {
+            model.addAttribute("payment", entity);
+            model.addAttribute("student", studentService.findByReference(entity.getStudent()));
+            
+            return "bursar/method-payment";
+        }
     }
 }

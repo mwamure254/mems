@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<th:block th:replace="~{partials/_header :: common_header(~{::title/text()},~{::link},~{::meta})}">
+    <!-- Custom meta data for this template-->
+    <meta name="description" content="mems make payment page">
+    <meta name="author" content="mfano">
+    <!-- Custom title for this page-->
+    <title>MEMS | Make Payment</title>
+    <!-- Custom styles for this page-->
+</th:block>
+
+<body>
+
+    <!-- ======= Header ======= -->
+    <th:block th:insert="~{partials/_topbar}" />
+    <!-- =====End Header===== -->
+
+    <!-- ======= Sidebar ======= -->
+    <th:block th:insert="~{partials/_sidebar}" />
+    <!-- =====End Sidebar=====-->
+
+    <main id="main" class="main">
+
+        <!-- TABS -->
+        <ul class="nav nav-pills mb-3 mx-auto" style="max-width: 840px;">
+            <li class="nav-item">
+                <a th:classappend="${payment.paymentMethod == 'CASH' ? 'nav-link active' : 'nav-link'}" id="cash-tab"
+                    data-bs-toggle="pill" href="#cash" style="color:#013220;">Cash Payment</a>
+            </li>
+            <li class="nav-item ms-2">
+                <a th:classappend="${payment.paymentMethod == 'MPESA' ? 'nav-link active' : 'nav-link'}" id="mpesa-tab"
+                    data-bs-toggle="pill" href="#mpesa" style="color:#013220;">M-Pesa Payment</a>
+            </li>
+            <li class="nav-item ms-2">
+                <a th:classappend="${payment.paymentMethod == 'BANK' ? 'nav-link active' : 'nav-link'}" id="bank-tab"
+                    data-bs-toggle="pill" href="#bank" style="color:#013220;">Bank Transfer</a>
+            </li>
+            <li class="nav-item ms-2">
+                <a th:classappend="${payment.paymentMethod == 'AIRTEL' ? 'nav-link active' : 'nav-link'}"
+                    id="airtel-tab" data-bs-toggle="pill" href="#airtel" style="color:#013220;">Airtel Money</a>
+            </li>
+        </ul>
+
+        <div class="tab-content mx-auto" style="max-width: 840px;" id="paymentTabContent">
+
+            <!-- 1. CASH FORM -->
+            <div th:classappend="${payment.paymentMethod == 'CASH' ? 'tab-pane fade show active' : 'tab-pane fade'}"
+                id="cash" role="tabpanel">
+                <form th:action="@{/payment/process}" method="post">
+                    <input type="hidden" name="paymentMethod" value="CASH" />
+                    <input type="hidden" name="student" th:value="${payment.student}" />
+                    <input type="hidden" name="description" th:value="${payment.description}" />
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Pay with cash at the counter.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Amount Paid (Ksh)</label>
+                        <input type="number" id="amountPaid" class="form-control" th:value="${payment.amount}"
+                            readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Amount Given (Ksh)</label>
+                        <input type="number" id="amountGiven" class="form-control" placeholder="Enter cash received"
+                            step="0.01" min="0" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Change Amount (Ksh)</label>
+                        <input type="number" id="changeAmount" class="form-control" readonly />
+                        <small id="changeHelp" class="text-danger"></small>
+                    </div>
+
+                    <button type="submit" id="confirmCashBtn" class="btn btn-success w-100" disabled>
+                        <i class="bi bi-cash-coin"></i> Confirm Cash Payment
+                    </button>
+                </form>
+            </div>
+
+            <!-- 2. M-PESA FORM -->
+            <div th:classappend="${payment.paymentMethod == 'MPESA' ? 'tab-pane fade show active' : 'tab-pane fade'}"
+                id="mpesa" role="tabpanel">
+                <form th:action="@{/payment/process}" method="post">
+                    <input type="hidden" name="paymentMethod" value="MPESA" />
+                    <input type="hidden" name="student" th:value="${payment.student}" />
+                    <input type="hidden" name="description" th:value="${payment.description}" />
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Pay with M-PESA account.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">M-Pesa Phone Number</label>
+                        <input type="tel" name="phone" class="form-control" placeholder="0(1-9)XX XXX XXX" required
+                            pattern="07[0-9]{8} || 01[0-9]{8} || +2547[0-9]{8} || +2541[0-9]{8}" />
+                        <small class="text-muted">You will receive an STK push to this number</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Amount (Ksh)</label>
+                        <input type="number" class="form-control" th:value="${payment.amount}" readonly />
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-phone"></i> Send STK Push
+                    </button>
+                </form>
+            </div>
+
+            <!-- 3. AIRTEL MONEY FORM -->
+            <div th:classappend="${payment.paymentMethod == 'AIRTEL' ? 'tab-pane fade show active' : 'tab-pane fade'}"
+                id="airtel" role="tabpanel">
+                <form th:action="@{/payment/process}" method="post">
+                    <input type="hidden" name="paymentMethod" value="AIRTEL" />
+                    <input type="hidden" name="student" th:value="${payment.student}" />
+                    <input type="hidden" name="description" th:value="${payment.description}" />
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Pay with Airtel Money account.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Airtel Money Phone Number</label>
+                        <input type="tel" name="phone" class="form-control" placeholder="0(1-9)XX XXX XXX" required
+                            pattern="07[0-9]{8} || 01[0-9]{8} || +2547[0-9]{8} || +2541[0-9]{8}" />
+                        <small class="text-muted">You will receive a prompt to enter your Airtel Money PIN</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Amount (Ksh)</label>
+                        <input type="number" class="form-control" th:value="${payment.amount}" readonly />
+                    </div>
+
+                    <button type="submit" class="btn btn-danger w-100">
+                        <i class="bi bi-phone"></i> Pay with Airtel Money
+                    </button>
+                </form>
+            </div>
+
+            <!-- 4. BANK TRANSFER FORM -->
+            <div th:classappend="${payment.paymentMethod == 'BANK' ? 'tab-pane fade show active' : 'tab-pane fade'}"
+                id="bank" role="tabpanel">
+                <form th:action="@{/payment/process}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="paymentMethod" value="BANK" />
+                    <input type="hidden" name="student" th:value="${payment.student}" />
+                    <input type="hidden" name="description" th:value="${payment.description}" />
+
+                    <div class="alert alert-info">
+                        <strong>Bank Details:</strong><br />
+                        Bank: KCB Bank <br />
+                        Account Name: Your Company Ltd <br />
+                        Account No: 1234567890 <br />
+                        Paybill: 400200
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Transaction/Reference Number</label>
+                        <input type="text" name="reference" class="form-control"
+                            th:value="${payment.transactionReference}" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Amount (Ksh)</label>
+                        <input type="number" class="form-control" th:value="${payment.amount}" readonly />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-building"></i> Submit Bank Payment
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+    </main><!-- End #main -->
+
+    <!-- PESA MODAL -->
+    <div class="modal fade" id="pesaModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form th:action="@{/announcements/save}" method="post" enctype="multipart/form-data"
+                accept="application/pdf">
+                <div class="modal-content">
+                    <!-- HEADER -->
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold">New announcement</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <!-- BODY -->
+                    <div class="modal-body">
+                        <input type="hidden" name="branch" id="annBranch" th:value="${author.branch?.id}">
+
+                        <div class="row">
+                            <!-- TITLE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Title *</label>
+                                <input type="text" name="name" id="annTitle" class="form-control" required>
+                            </div>
+
+                            <!-- AUDIENCE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Audience *</label>
+                                <select name="audience" id="annAudience" class="form-select" required>
+                                    <option value="">SELECT</option>
+                                    <option th:each="r : ${roles}" th:value="${r.id}"
+                                        th:text="${r.name == 'USER' ? 'ALL' : r.name}" required>
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- MESSAGE -->
+                        <div class="mb-3">
+                            <label class="form-label">Message *</label>
+                            <textarea name="description" id="annMessage" class="form-control" rows="4"
+                                required></textarea>
+                        </div>
+
+                        <!-- FILE -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Select attachement
+                            </label>
+                            <input name="file" type="file" class="form-control">
+                        </div>
+                    </div>
+
+                    <!-- FOOTER -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-warning">Clear</button>
+                        <button type="submit" class="btn btn-success">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- AIRTEL MODAL -->
+    <div class="modal fade" id="airtelModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form th:action="@{/announcements/save}" method="post" enctype="multipart/form-data"
+                accept="application/pdf">
+                <div class="modal-content">
+                    <!-- HEADER -->
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold">New announcement</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <!-- BODY -->
+                    <div class="modal-body">
+                        <input type="hidden" name="branch" id="annBranch" th:value="${author.branch?.id}">
+
+                        <div class="row">
+                            <!-- TITLE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Title *</label>
+                                <input type="text" name="name" id="annTitle" class="form-control" required>
+                            </div>
+
+                            <!-- AUDIENCE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Audience *</label>
+                                <select name="audience" id="annAudience" class="form-select" required>
+                                    <option value="">SELECT</option>
+                                    <option th:each="r : ${roles}" th:value="${r.id}"
+                                        th:text="${r.name == 'USER' ? 'ALL' : r.name}" required>
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- MESSAGE -->
+                        <div class="mb-3">
+                            <label class="form-label">Message *</label>
+                            <textarea name="description" id="annMessage" class="form-control" rows="4"
+                                required></textarea>
+                        </div>
+
+                        <!-- FILE -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Select attachement
+                            </label>
+                            <input name="file" type="file" class="form-control">
+                        </div>
+                    </div>
+
+                    <!-- FOOTER -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-warning">Clear</button>
+                        <button type="submit" class="btn btn-success">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BANK MODAL -->
+    <div class="modal fade" id="bankModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form th:action="@{/announcements/save}" method="post" enctype="multipart/form-data"
+                accept="application/pdf">
+                <div class="modal-content">
+                    <!-- HEADER -->
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold">New announcement</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <!-- BODY -->
+                    <div class="modal-body">
+                        <input type="hidden" name="branch" id="annBranch" th:value="${author.branch?.id}">
+
+                        <div class="row">
+                            <!-- TITLE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Title *</label>
+                                <input type="text" name="name" id="annTitle" class="form-control" required>
+                            </div>
+
+                            <!-- AUDIENCE -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Audience *</label>
+                                <select name="audience" id="annAudience" class="form-select" required>
+                                    <option value="">SELECT</option>
+                                    <option th:each="r : ${roles}" th:value="${r.id}"
+                                        th:text="${r.name == 'USER' ? 'ALL' : r.name}" required>
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- MESSAGE -->
+                        <div class="mb-3">
+                            <label class="form-label">Message *</label>
+                            <textarea name="description" id="annMessage" class="form-control" rows="4"
+                                required></textarea>
+                        </div>
+
+                        <!-- FILE -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Select attachement
+                            </label>
+                            <input name="file" type="file" class="form-control">
+                        </div>
+                    </div>
+
+                    <!-- FOOTER -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-warning">Clear</button>
+                        <button type="submit" class="btn btn-success">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====footer===== -->
+    <th:block th:insert="~{partials/_footer}" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const amountPaid = document.getElementById('amountPaid');
+            const amountGiven = document.getElementById('amountGiven');
+            const changeAmount = document.getElementById('changeAmount');
+            const changeHelp = document.getElementById('changeHelp');
+            const confirmBtn = document.getElementById('confirmCashBtn');
+
+            function calculateChange() {
+                const paid = parseFloat(amountPaid.value) || 0;
+                const given = parseFloat(amountGiven.value) || 0;
+                const change = given - paid;
+
+                if (given === 0) {
+                    changeAmount.value = '';
+                    changeHelp.textContent = '';
+                    confirmBtn.disabled = true;
+                    return;
+                }
+
+                if (change < 0) {
+                    // Not enough money
+                    changeAmount.value = '0.00';
+                    changeHelp.textContent = `Insufficient: Need Ksh ${Math.abs(change).toFixed(2)} more`;
+                    changeHelp.className = 'text-danger';
+                    confirmBtn.disabled = true; // <-- disable
+                } else {
+                    // Enough money
+                    changeAmount.value = change.toFixed(2);
+                    changeHelp.textContent = change > 0 ? `Give back Ksh ${change.toFixed(2)}` : 'Exact amount';
+                    changeHelp.className = 'text-success';
+                    confirmBtn.disabled = false; // <-- enable
+                }
+            }
+
+            amountGiven.addEventListener('input', calculateChange);
+
+            // Run once on load in case amountGiven has a value
+            calculateChange();
+        });
+    </script>
+    
+</body>
+
+</html>

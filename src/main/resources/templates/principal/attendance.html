@@ -72,18 +72,18 @@
                     <thead class="table-light">
                         <tr>
                             <th>#</th>
-                            <th>USIN</th>
-                            <th>STAFF</th>
-                            <th>TIME-IN</th>
-                            <th>TIME-OUT</th>
-                            <th class="text-end">ACTION</th>
+                            <th>Staff Number</th>
+                            <th>Staff</th>
+                            <th>Time-In</th>
+                            <th>Time-Out</th>
+                            <th class="text-end">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="a, stat : ${attendanceList}">
                             <td class="fw-semibold text-uppercase" th:text="${stat.count}">CORNELIUS SADIK</td>
                             <td th:text="${a.staff?.staffNumber}">2245</td>
-                            <td th:text="${a.staff?.firstName + ' ' + a.staff?.lastName}">TSC</td>
+                            <td th:text="${a.staff?.firstName + ' ' + a.staff?.otherName + ' ' + a.staff?.lastName}">TSC</td>
                             <td th:text="${a.timeIn != null ? #temporals.format(a.timeIn, 'HH:mm') : '-'}">10:37</td>
                             <td th:text="${a.timeOut != null ? #temporals.format(a.timeOut, 'HH:mm') : '-'}">10:37</td>
                             <td class="text-end">

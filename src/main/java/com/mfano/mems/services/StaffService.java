@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -22,6 +21,10 @@ public class StaffService {
 
     public List<Staff> findAll() {
         return staffRepository.findAll();
+    }
+
+    public boolean attendanceLookUp(Staff s, LocalDate ld) {
+        return staffRepository.findStaffByCreatedAt(s, ld.atStartOfDay());
     }
 
     public List<Staff> active(Long id) {
@@ -57,11 +60,10 @@ public class StaffService {
     public void save(Long branch, Staff entity, RedirectAttributes red) {
         if (entity == null) {
             red.addFlashAttribute("error", "Invalid staff object.");
-        }
-        else if (findByStaffNumber(entity.getStaffNumber()) != null) {
+        } else if (findByStaffNumber(entity.getStaffNumber()) != null) {
             red.addFlashAttribute("error", "Staff alredy exists by Staff Number.");
 
-        } else{
+        } else {
             staffRepository.save(entity);
             auditService.record(branch, "CREATE_STAFF", "SUCCESS", "Created staff: " + entity.getEmail());
             red.addFlashAttribute("message", "Staff created successfully!");

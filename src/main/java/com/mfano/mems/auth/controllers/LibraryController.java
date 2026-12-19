@@ -1,6 +1,5 @@
 package com.mfano.mems.auth.controllers;
 
-import com.mfano.mems.services.CategoryService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -19,7 +18,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/library")
 @RequiredArgsConstructor
 public class LibraryController {
-    private final CategoryService categoryService;
     private final UserService userService;
 
     // manage /GET/* module

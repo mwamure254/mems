@@ -45,7 +45,7 @@ public class AttendanceController {
 
         for (Staff t : teachers) {
             Attendance att = attendanceService.findByStaffAndDate(t.getId(), selectedDate, auth.getBranch().getId());
-            if (att == null) {
+            if (att == null && staffService.attendanceLookUp(t, selectedDate) == true) {
                 Attendance at = new Attendance();
                 at.setStaff(t);
                 at.setDate(selectedDate);

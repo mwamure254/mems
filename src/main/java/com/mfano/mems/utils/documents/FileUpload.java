@@ -44,53 +44,55 @@ public class FileUpload {
                 "image/jpg"
 
         );
+        String originalName = "";
+        String extension = "";
+        String filename = "";
+
         if (file == null || file.isEmpty()) {
             red.addFlashAttribute("error", "Please select a file.");
-        }
-        else if (file.getContentType() == null ||
+        } else if (file.getContentType() == null ||
                 !ALLOWED_DOCUMENT_TYPES.contains(file.getContentType())) {
             red.addFlashAttribute("error", "Unsupported document type.");
-        }
-        else if (file.getSize() > MAX_FILE_SIZE) {
+        } else if (file.getSize() > MAX_FILE_SIZE) {
             red.addFlashAttribute("error", "File size must not exceed 10 MB.");
-        }
+        } else {
+            // Get extension
+            originalName = file.getOriginalFilename();
 
-        // Create profile directory
-        Path fileDirectory = Paths.get(baseDirectory, path);
-        try {
-            Files.createDirectories(fileDirectory);
-        } catch (IOException e) {
-            e.printStackTrace();
-            red.addFlashAttribute("error", "Failed to create file path.");
-        }
+            // Create profile directory
+            Path fileDirectory = Paths.get(baseDirectory, path);
+            try {
+                Files.createDirectories(fileDirectory);
+            } catch (IOException e) {
+                e.printStackTrace();
+                red.addFlashAttribute("error", "Failed to create file path.");
+            }
 
-        // Get extension
-        String originalName = file.getOriginalFilename();
+            if (originalName != null && originalName.contains(".")) {
+                extension = originalName.substring(
+                        originalName.lastIndexOf(".")).toLowerCase();
+            }
 
-        String extension = "";
+            // Generate safe unique filename
+            filename = UUID.randomUUID() + extension;
+            Path destination = fileDirectory.resolve(filename)
+                    .normalize();
 
-        if (originalName != null && originalName.contains(".")) {
-            extension = originalName.substring(
-                    originalName.lastIndexOf(".")).toLowerCase();
-        }
+            // Make sure destination remains inside upload directory
+            if (!destination.startsWith(fileDirectory.normalize())) {
+                red.addFlashAttribute("error", "Invalid file path.");
+            } else {
 
-        // Generate safe unique filename
-        String filename = UUID.randomUUID() + extension;
-        Path destination = fileDirectory.resolve(filename)
-                .normalize();
+                try {
+                    Files.copy(file.getInputStream(),
+                            destination,
+                            StandardCopyOption.REPLACE_EXISTING);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                    red.addFlashAttribute("error", "Something went wrong, check your file and try again.");
+                }
 
-        // Make sure destination remains inside upload directory
-        if (!destination.startsWith(fileDirectory.normalize())) {
-            red.addFlashAttribute("error", "Invalid file path.");
-        }
-
-        try {
-            Files.copy(file.getInputStream(),
-                    destination,
-                    StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) {
-            e.printStackTrace();
-            red.addFlashAttribute("error", "Something went wrong, check your file and try again.");
+            }
         }
         return filename;
     }

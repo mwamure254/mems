@@ -1,7 +1,6 @@
 package com.mfano.mems.models;
 
 import com.mfano.mems.auth.models.BaseObject;
-import com.mfano.mems.auth.models.Branch;
 import com.mfano.mems.auth.models.Grade;
 import com.mfano.mems.auth.models.Subject;
 

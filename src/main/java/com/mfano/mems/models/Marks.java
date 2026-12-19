@@ -1,7 +1,5 @@
 package com.mfano.mems.models;
 
-import org.yaml.snakeyaml.error.Mark;
-
 import com.mfano.mems.auth.models.BaseObject;
 
 import jakarta.persistence.Column;
