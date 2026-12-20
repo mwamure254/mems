@@ -70,7 +70,7 @@
                     <div class="mt-3 mt-md-0 d-flex flex-wrap">
                         <!-- Export -->
                         <div class="btn-group mr-2 mb-2">
-                            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                            <button type="button" class="btn btn-outline-secondary dropdown-toggle"
                                 data-bs-toggle="dropdown">
                                 <i class="bi bi-download bi-sm m-1"></i>Export
                             </button>
@@ -87,7 +87,7 @@
 
                         <!-- Filter -->
                         <div class="btn-group mr-2 mb-2 px-2">
-                            <button type="button" class="btn btn-sm btn-outline-warning dropdown-toggle"
+                            <button type="button" class="btn btn-outline-warning dropdown-toggle"
                                 data-bs-toggle="dropdown">
                                 <i class="bi bi-filter bi-sm m-1"></i>Filter
                             </button>
@@ -104,7 +104,7 @@
                         </div>
 
                         <button class="btn btn-outline-primary mr-2 mb-2" data-bs-toggle="modal"
-                            data-bs-target="#staffModal">
+                            data-bs-target="#staffModal" sec:authorize="hasAnyRole('PRINCIPAL')">
                             <i class="bi bi-plus"></i> Add Staff
                         </button>
                     </div>
@@ -124,7 +124,7 @@
                             <th>Email</th>
                             <th>Phone</th>
                             <th>status</th>
-                            <th class="text-end">Action</th>
+                            <th class="text-end" sec:authorize="hasAnyRole('PRINCIPAL')">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -145,7 +145,7 @@
                                     Inactive
                                 </span>
                             </td>
-                            <td class="text-end">
+                            <td class="text-end" sec:authorize="hasAnyRole('PRINCIPAL')">
                                 <div class="btn-group">
                                     <!-- EDIT -->
                                     <a class="text-primary m-1" data-bs-toggle="modal"
